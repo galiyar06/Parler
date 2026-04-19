@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12100e">
+<meta name="apple-mobile-web-app-title" content="Parler">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2312100e'/%3E%3Ctext y='78' x='10' font-size='75'%3E%F0%9F%87%AB%F0%9F%87%B7%3C/text%3E%3C/svg%3E">
+<style>
+#install-banner{position:fixed;bottom:0;left:0;right:0;z-index:9998;background:var(--ink);color:var(--cream);padding:18px 18px 32px;border-top:2px solid var(--gold);display:none;box-shadow:0 -4px 24px rgba(0,0,0,0.4);}
+#install-banner.show{display:block;animation:slideUp 0.4s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ib-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold-lt);margin-bottom:10px;}
+.ib-step{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(244,237,224,0.8);line-height:1.5;margin-bottom:8px;}
+.ib-num{width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ib-close{position:absolute;top:14px;right:16px;font-size:24px;color:rgba(244,237,224,0.4);background:none;border:none;cursor:pointer;padding:4px;line-height:1;}
+</style>
+<title>Parler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#12100e;--ink2:#2a2520;--cream:#f4ede0;--cream2:#ede3d0;
+  --paper:#faf6ee;--gold:#c8883a;--gold-lt:#e8b96a;--gold-dk:#9a6420;
+  --rouge:#c0392b;--rouge-lt:#e06060;--bleu:#2a5a88;--bleu-lt:#5a8fc0;
+  --vert:#3a7a52;--vert-lt:#6aaa7a;--shadow:rgba(18,16,14,0.15);
+  --radius:18px;--radius-sm:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;overflow:hidden;}
+body{height:100%;background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;border:none;background:none;cursor:pointer;}
+input,textarea{font-family:inherit;}
+#app{height:100%;max-width:480px;margin:0 auto;position:relative;display:flex;flex-direction:column;background:var(--cream);overflow:hidden;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--cream);transition:transform 0.38s cubic-bezier(.4,0,.2,1),opacity 0.38s ease;padding-bottom:88px;will-change:transform;}
+.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none;}
+.screen.past{transform:translateX(-30%);opacity:0;pointer-events:none;}
+.screen.active{transform:translateX(0);opacity:1;}
+.screen.fullscreen{padding-bottom:0;}
+#splash{position:fixed;inset:0;z-index:999;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.7s ease,transform 0.7s ease;}
+#splash.fade-out{opacity:0;transform:scale(1.05);pointer-events:none;}
+.splash-flag{font-size:52px;margin-bottom:20px;animation:sway 3s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.splash-name{font-family:'Cormorant Garamond',serif;font-size:64px;color:var(--cream);letter-spacing:-2px;line-height:1;}
+.splash-tagline{font-size:11px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-top:8px;}
+.splash-bar{width:120px;height:2px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:40px;overflow:hidden;}
+.splash-bar-fill{height:100%;background:var(--gold);border-radius:2px;width:0;animation:loadbar 1.8s ease-out forwards;}
+@keyframes loadbar{to{width:100%;}}
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--ink);border-top:1px solid rgba(200,136,58,0.25);z-index:100;padding-bottom:env(safe-area-inset-bottom,0px);transition:transform 0.3s ease;}
+#bottom-nav.hidden-nav{transform:translateX(-50%) translateY(100%);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 9px;color:rgba(244,237,224,0.38);transition:color 0.2s;gap:3px;font-size:9px;letter-spacing:0.8px;text-transform:uppercase;font-weight:500;}
+.nav-btn.active{color:var(--gold);}
+.nav-btn .ni{font-size:23px;line-height:1;}
+.topbar{position:sticky;top:0;z-index:50;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:-0.5px;}
+.topbar-back{color:var(--cream);font-size:22px;padding:4px 6px;margin-left:-6px;min-width:44px;min-height:44px;display:flex;align-items:center;}
+.topbar-streak{display:flex;align-items:center;gap:5px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;}
+.topbar-xp{font-size:12px;color:var(--gold-lt);font-weight:500;}
+.hero{background:linear-gradient(155deg,var(--ink) 0%,#1e1608 100%);padding:24px 20px 28px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:var(--gold);opacity:0.06;pointer-events:none;}
+.hero-hello{font-size:11px;color:var(--gold-lt);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:6px;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--cream);line-height:1.1;letter-spacing:-0.5px;}
+.hero-title em{color:var(--gold);font-style:italic;}
+.level-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(200,136,58,0.15);border:1px solid rgba(200,136,58,0.4);border-radius:20px;padding:5px 13px;color:var(--gold-lt);font-size:11px;margin-top:14px;letter-spacing:1px;}
+.level-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+.xp-section{margin-top:16px;}
+.xp-labels{display:flex;justify-content:space-between;font-size:10px;color:rgba(244,237,224,0.45);margin-bottom:6px;}
+.xp-track{height:5px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt));border-radius:4px;transition:width 1.2s ease;}
+.sec-head{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:600;padding:20px 20px 10px;}
+.plan-list{padding:0 14px;display:flex;flex-direction:column;gap:10px;}
+.plan-card{background:var(--paper);border-radius:var(--radius);border:1px solid rgba(200,136,58,0.18);overflow:hidden;box-shadow:0 2px 14px var(--shadow);cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;-webkit-user-select:none;user-select:none;}
+.plan-card:active{transform:scale(0.975);box-shadow:0 1px 6px var(--shadow);}
+.plan-card.completed{opacity:0.65;}
+.plan-card.locked{opacity:0.45;cursor:default;}
+.plan-card-body{display:flex;align-items:center;gap:13px;padding:15px 15px 13px;}
+.plan-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.icon-red{background:#fdeaea;}.icon-blue{background:#e5eef7;}.icon-green{background:#e5f2e8;}.icon-gold{background:#fdf3e3;}.icon-purple{background:#f0ebf8;}
+.plan-info{flex:1;min-width:0;}
+.plan-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.plan-sub{font-size:11px;color:#999;margin-top:2px;}
+.plan-badge{font-size:10px;font-weight:700;padding:4px 9px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
+.badge-gold{background:var(--gold);color:var(--ink);}.badge-green{background:var(--vert);color:white;}.badge-grey{background:#ddd;color:#aaa;}
+.plan-prog-bar{height:3px;background:rgba(0,0,0,0.06);margin:0 15px 13px;border-radius:2px;overflow:hidden;}
+.plan-prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.6s;}
+.stats-grid{display:flex;gap:10px;padding:0 14px;margin-bottom:6px;}
+.stat-card{flex:1;background:var(--paper);border-radius:14px;border:1px solid rgba(200,136,58,0.15);padding:14px 10px;text-align:center;box-shadow:0 1px 8px var(--shadow);}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--ink);line-height:1;}
+.stat-lbl{font-size:9px;color:#aaa;text-transform:uppercase;letter-spacing:1.2px;margin-top:3px;}
+/* WORD OF THE DAY */
+.wotd-card{margin:0 14px 10px;background:linear-gradient(135deg,var(--ink),#1e1608);border-radius:var(--radius);padding:20px;border:1px solid rgba(200,136,58,0.35);box-shadow:0 4px 20px var(--shadow);color:var(--cream);position:relative;overflow:hidden;}
+.wotd-card::after{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--gold);opacity:0.07;}
+.wotd-label{font-size:10px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.wotd-bookmark{background:none;border:none;color:var(--gold-lt);font-size:20px;cursor:pointer;padding:0;transition:transform 0.2s;}
+.wotd-bookmark:active{transform:scale(1.3);}
+.wotd-bookmark.saved{color:var(--gold);}
+.wotd-french{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--gold-lt);line-height:1;margin-bottom:4px;}
+.wotd-phonetic{font-size:12px;color:rgba(244,237,224,0.5);font-style:italic;margin-bottom:10px;}
+.wotd-english{font-size:14px;color:rgba(244,237,224,0.85);margin-bottom:10px;}
+.wotd-example{font-size:13px;color:rgba(244,237,224,0.6);line-height:1.55;border-left:2px solid var(--gold);padding-left:10px;font-style:italic;}
+.wotd-example em{color:var(--gold-lt);font-style:normal;font-weight:600;}
+.wotd-play{display:inline-flex;align-items:center;gap:6px;background:rgba(200,136,58,0.15);border:1px solid rgba(200,136,58,0.3);border-radius:20px;padding:6px 14px;color:var(--gold-lt);font-size:12px;margin-top:12px;cursor:pointer;}
+.bookmarks-section{padding:0 14px 14px;}
+.bookmark-chip{background:var(--paper);border-radius:12px;padding:12px 14px;border:1px solid rgba(200,136,58,0.18);display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;box-shadow:0 1px 6px var(--shadow);}
+.bc-left .bc-word{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold-dk);}
+.bc-left .bc-def{font-size:11px;color:#999;margin-top:2px;}
+.bc-remove{color:#ccc;font-size:16px;padding:4px;}
+/* CULTURE */
+.culture-card{margin:14px;background:linear-gradient(135deg,#1e1608,#2a1e0a);border-radius:var(--radius);padding:22px;border:1px solid rgba(200,136,58,0.3);box-shadow:0 4px 20px var(--shadow);color:var(--cream);}
+.culture-tag{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.culture-emoji{font-size:36px;margin-bottom:10px;display:block;}
+.culture-title{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:10px;}
+.culture-body{font-size:14px;color:rgba(244,237,224,0.75);line-height:1.65;}
+/* FLASHCARDS */
+.fc-header{background:var(--ink);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.fc-counter{color:var(--gold-lt);font-size:13px;font-weight:500;}
+.fc-progress-bar{height:3px;background:rgba(255,255,255,0.1);margin:0;overflow:hidden;}
+.fc-progress-fill{height:100%;background:var(--gold);transition:width 0.5s ease;}
+.fc-arena{min-height:calc(100vh - 200px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;}
+.fc-card-wrap{width:100%;perspective:1000px;}
+.fc-card{width:100%;min-height:280px;position:relative;transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(.4,0,.2,1);cursor:pointer;}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:var(--radius);border:1px solid rgba(200,136,58,0.2);box-shadow:0 4px 24px var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;}
+.fc-back{transform:rotateY(180deg);background:var(--ink);}
+.fc-emoji{font-size:52px;margin-bottom:16px;}
+.fc-question-label{font-size:10px;color:#bbb;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.fc-word{font-family:'Cormorant Garamond',serif;font-size:42px;color:var(--ink);text-align:center;line-height:1.1;}
+.fc-word-back{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--cream);text-align:center;line-height:1.1;margin-bottom:8px;}
+.fc-phonetic{font-size:14px;color:var(--gold-lt);margin-bottom:14px;font-style:italic;}
+.fc-example{font-size:14px;color:rgba(244,237,224,0.7);text-align:center;line-height:1.5;margin-bottom:6px;}
+.fc-english{font-size:13px;color:rgba(244,237,224,0.55);text-align:center;font-weight:600;}
+.fc-tap-hint{font-size:11px;color:#bbb;margin-top:18px;letter-spacing:1px;}
+.fc-audio-btn{width:48px;height:48px;border-radius:50%;background:rgba(200,136,58,0.15);border:1px solid var(--gold);color:var(--gold);font-size:20px;display:flex;align-items:center;justify-content:center;margin:10px auto;cursor:pointer;transition:background 0.2s;}
+.fc-audio-btn:active{background:rgba(200,136,58,0.3);}
+.rating-row{display:flex;gap:10px;justify-content:center;margin-top:22px;width:100%;}
+.rating-btn{flex:1;padding:13px 6px;border-radius:12px;font-size:13px;font-weight:600;transition:transform 0.15s,opacity 0.15s;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.rating-btn:active{transform:scale(0.93);}
+.rating-btn span{font-size:22px;}
+.btn-again{background:#fdeaea;color:var(--rouge);}.btn-hard{background:#fdf3e3;color:var(--gold-dk);}.btn-good{background:#e5eef7;color:var(--bleu);}.btn-easy{background:#e5f2e8;color:var(--vert);}
+/* LISTENING */
+.listen-hero{background:linear-gradient(155deg,var(--bleu) 0%,#183a5a 100%);padding:28px 20px 32px;text-align:center;}
+.listen-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--cream);margin-bottom:6px;}
+.listen-sub{font-size:12px;color:rgba(244,237,224,0.6);letter-spacing:1px;}
+.listen-player{background:var(--paper);margin:16px 14px;border-radius:var(--radius);border:1px solid rgba(200,136,58,0.2);box-shadow:0 3px 16px var(--shadow);overflow:hidden;}
+.listen-waveform{height:64px;background:var(--ink);display:flex;align-items:center;justify-content:center;gap:3px;padding:0 16px;}
+.wave-bar{width:3px;background:var(--gold);border-radius:2px;opacity:0.4;animation:wavePulse 1.2s ease-in-out infinite;}
+@keyframes wavePulse{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
+.wave-bar:nth-child(2n){animation-delay:0.2s;}.wave-bar:nth-child(3n){animation-delay:0.4s;}.wave-bar:nth-child(4n){animation-delay:0.6s;}.wave-bar.active{opacity:1;}
+.listen-controls{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;}
+.play-btn{width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(200,136,58,0.4);transition:transform 0.15s;cursor:pointer;}
+.play-btn:active{transform:scale(0.93);}
+.listen-time{font-size:12px;color:#999;}
+.listen-speed{background:var(--cream2);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;}
+.transcript-box{margin:0 14px 14px;background:var(--paper);border-radius:var(--radius);padding:18px;border:1px solid rgba(0,0,0,0.06);line-height:1.75;font-size:15px;}
+.transcript-word{cursor:pointer;transition:background 0.15s;border-radius:3px;padding:0 1px;}
+.transcript-word.tapped{background:rgba(200,136,58,0.35);font-weight:600;}
+.vocab-preview{display:flex;gap:8px;overflow-x:auto;padding:0 14px 14px;scrollbar-width:none;-ms-overflow-style:none;}
+.vocab-preview::-webkit-scrollbar{display:none;}
+.vocab-chip{flex-shrink:0;background:var(--paper);border-radius:10px;padding:10px 14px;border:1px solid rgba(200,136,58,0.2);text-align:center;cursor:pointer;transition:transform 0.15s;}
+.vocab-chip:active{transform:scale(0.95);}
+.vocab-chip .vc-emoji{font-size:22px;}.vocab-chip .vc-word{font-size:13px;font-weight:600;margin-top:4px;}
+.comp-questions{padding:0 14px;display:flex;flex-direction:column;gap:12px;}
+.comp-q{background:var(--paper);border-radius:var(--radius);padding:16px;border:1px solid rgba(0,0,0,0.06);}
+.comp-q-text{font-size:14px;font-weight:600;margin-bottom:12px;line-height:1.4;}
+.comp-options{display:flex;flex-direction:column;gap:8px;}
+.comp-opt{padding:11px 14px;border-radius:10px;background:var(--cream2);font-size:13px;cursor:pointer;transition:background 0.15s,color 0.15s;border:1px solid transparent;}
+.comp-opt:active{background:rgba(200,136,58,0.15);}
+.comp-opt.correct{background:#e5f2e8;border-color:var(--vert);color:var(--vert);font-weight:600;}
+.comp-opt.wrong{background:#fdeaea;border-color:var(--rouge);color:var(--rouge);}
+/* SPEAKING */
+.speak-hero{background:linear-gradient(155deg,var(--rouge) 0%,#7a1818 100%);padding:28px 20px 32px;text-align:center;}
+.speak-scenario{margin:16px 14px;background:var(--paper);border-radius:var(--radius);padding:20px;border:1px solid rgba(200,136,58,0.2);box-shadow:0 3px 16px var(--shadow);}
+.scenario-label{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.scenario-text{font-size:16px;line-height:1.55;color:var(--ink);}
+.scenario-en{font-size:13px;color:#888;margin-top:8px;font-style:italic;}
+.scenario-hint{font-size:12px;color:var(--bleu);margin-top:10px;font-style:italic;}
+.record-area{display:flex;flex-direction:column;align-items:center;padding:24px 20px;}
+.record-btn{width:90px;height:90px;border-radius:50%;background:var(--rouge);color:white;font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(184,50,50,0.4);transition:transform 0.15s,box-shadow 0.15s;cursor:pointer;}
+.record-btn.recording{animation:recordPulse 1s ease-in-out infinite;}
+@keyframes recordPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,50,50,0.4);}50%{box-shadow:0 0 0 20px rgba(184,50,50,0);}}
+.record-label{font-size:13px;color:#999;margin-top:16px;letter-spacing:1px;}
+.speak-feedback{margin:0 14px 14px;background:var(--ink);border-radius:var(--radius);padding:20px;display:none;}
+.speak-feedback.show{display:block;}
+.sf-score{font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--gold-lt);text-align:center;}
+.sf-label{font-size:10px;color:rgba(244,237,224,0.5);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+.sf-note{font-size:13px;color:rgba(244,237,224,0.8);line-height:1.6;margin-bottom:10px;}
+.sf-model{font-size:13px;color:var(--gold-lt);font-style:italic;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);}
+/* READING */
+.read-hero{background:linear-gradient(155deg,var(--vert) 0%,#1e4a2a 100%);padding:28px 20px 32px;text-align:center;}
+.read-text-box{margin:16px 14px;background:var(--paper);border-radius:var(--radius);padding:22px 20px;border:1px solid rgba(200,136,58,0.15);box-shadow:0 3px 16px var(--shadow);line-height:1.85;font-size:16px;color:var(--ink);}
+.read-word{cursor:pointer;border-radius:3px;padding:0 2px;border-bottom:1.5px dotted var(--gold);transition:background 0.15s;}
+.read-word:active,.read-word.tapped{background:rgba(200,136,58,0.25);}
+.word-popup{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);border-radius:16px;padding:16px 20px;max-width:320px;width:calc(100% - 40px);box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:200;display:none;animation:popUp 0.25s ease;}
+@keyframes popUp{from{transform:translateX(-50%) translateY(10px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.word-popup.show{display:block;}
+.wp-word{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--gold-lt);margin-bottom:4px;}
+.wp-phon{font-size:12px;color:rgba(244,237,224,0.5);margin-bottom:8px;font-style:italic;}
+.wp-def{font-size:13px;color:rgba(244,237,224,0.85);line-height:1.5;}
+.wp-add{margin-top:12px;background:var(--gold);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;}
+/* PROGRESS */
+.prog-hero{background:linear-gradient(155deg,#2a1e0a 0%,var(--ink) 100%);padding:24px 20px;text-align:center;}
+.prog-level-big{font-family:'Cormorant Garamond',serif;font-size:72px;color:var(--gold-lt);line-height:1;}
+.prog-level-label{font-size:11px;color:rgba(244,237,224,0.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.skill-bars{padding:0 14px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.skill-bar-row{background:var(--paper);border-radius:12px;padding:14px;border:1px solid rgba(200,136,58,0.12);}
+.sb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sb-name{font-size:13px;font-weight:600;}.sb-pct{font-size:12px;color:#999;}
+.sb-track{height:6px;background:var(--cream2);border-radius:4px;overflow:hidden;}
+.sb-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.roadmap{padding:0 14px;display:flex;flex-direction:column;}
+.milestone{display:flex;gap:14px;position:relative;padding-bottom:20px;}
+.milestone::before{content:'';position:absolute;left:19px;top:38px;width:2px;height:calc(100% - 18px);background:var(--cream2);}
+.milestone:last-child::before{display:none;}
+.ms-dot{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:1;}
+.ms-dot.done{background:var(--gold);}.ms-dot.current{background:var(--bleu);animation:msPulse 2s ease-in-out infinite;}.ms-dot.future{background:var(--cream2);}
+@keyframes msPulse{0%,100%{box-shadow:0 0 0 0 rgba(42,90,136,0.4)}50%{box-shadow:0 0 0 8px rgba(42,90,136,0)}}
+.ms-info{padding-top:8px;}.ms-title{font-weight:600;font-size:14px;}.ms-sub{font-size:12px;color:#999;margin-top:3px;}
+.streak-grid{margin:0 14px 14px;background:var(--paper);border-radius:var(--radius);padding:16px;border:1px solid rgba(200,136,58,0.15);}
+.sg-title{font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.sg-cells{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;}
+.sg-cell{aspect-ratio:1;border-radius:3px;background:var(--cream2);}
+.sg-cell.d1{background:rgba(200,136,58,0.25);}.sg-cell.d2{background:rgba(200,136,58,0.5);}.sg-cell.d3{background:rgba(200,136,58,0.75);}.sg-cell.d4{background:var(--gold);}
+/* GRAMMAR */
+.grammar-card{margin:14px 14px 0;background:var(--paper);border-radius:var(--radius);padding:20px;border:1px solid rgba(200,136,58,0.18);box-shadow:0 3px 16px var(--shadow);}
+.grammar-tag{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;display:block;}
+.grammar-rule{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);line-height:1.3;margin-bottom:14px;}
+.grammar-examples{display:flex;flex-direction:column;gap:8px;}
+.grammar-ex{background:var(--cream2);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;border-left:3px solid var(--gold);}
+.grammar-ex em{color:var(--rouge);font-style:normal;font-weight:700;}
+.fill-blank{margin:14px;background:var(--paper);border-radius:var(--radius);padding:18px;border:1px solid rgba(0,0,0,0.06);}
+.fb-question{font-size:15px;line-height:1.6;margin-bottom:14px;}
+.fb-options{display:flex;flex-wrap:wrap;gap:8px;}
+.fb-opt{padding:9px 16px;border-radius:20px;background:var(--cream2);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;border:2px solid transparent;}
+.fb-opt:active{transform:scale(0.95);}
+.fb-opt.correct{border-color:var(--vert);background:#e5f2e8;color:var(--vert);}
+.fb-opt.wrong{border-color:var(--rouge);background:#fdeaea;color:var(--rouge);}
+/* ONBOARDING */
+.onboard-screen{background:var(--ink);min-height:100vh;display:flex;flex-direction:column;padding:40px 24px 30px;}
+.ob-step{font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.ob-title{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--cream);line-height:1.15;margin-bottom:10px;}
+.ob-sub{font-size:14px;color:rgba(244,237,224,0.6);line-height:1.6;margin-bottom:32px;}
+.ob-options{display:flex;flex-direction:column;gap:10px;flex:1;}
+.ob-opt{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 18px;color:var(--cream);font-size:15px;text-align:left;transition:all 0.2s;cursor:pointer;display:flex;align-items:center;gap:12px;}
+.ob-opt:active,.ob-opt.selected{background:rgba(200,136,58,0.2);border-color:var(--gold);color:var(--gold-lt);}
+.ob-opt .oo-emoji{font-size:24px;}
+.ob-next{margin-top:24px;width:100%;padding:17px;background:var(--gold);color:var(--ink);border-radius:14px;font-size:16px;font-weight:700;transition:opacity 0.2s,transform 0.15s;}
+.ob-next:active{transform:scale(0.97);}
+.ob-next:disabled{opacity:0.3;}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px;}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);}
+.ob-dot.active{background:var(--gold);width:18px;border-radius:3px;transition:width 0.3s;}
+/* PLACEMENT */
+.placement-card{background:var(--ink);min-height:100vh;display:flex;flex-direction:column;padding:30px 20px;}
+.pt-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.pt-label{font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+.pt-counter{font-size:13px;color:rgba(244,237,224,0.5);}
+.pt-progress{height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin-bottom:28px;overflow:hidden;}
+.pt-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.5s;}
+.pt-question{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--cream);line-height:1.35;margin-bottom:28px;text-align:center;}
+.pt-options{display:flex;flex-direction:column;gap:10px;}
+.pt-opt{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:13px;padding:15px 18px;color:var(--cream);font-size:14px;cursor:pointer;transition:all 0.2s;}
+.pt-opt:active{background:rgba(200,136,58,0.2);border-color:var(--gold);}
+.pt-opt.correct{background:rgba(58,122,82,0.3);border-color:var(--vert);color:var(--vert-lt);}
+.pt-opt.wrong{background:rgba(184,50,50,0.2);border-color:var(--rouge);color:var(--rouge-lt);}
+/* MATCH */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;}
+.match-card{background:var(--paper);border-radius:14px;border:2px solid rgba(200,136,58,0.15);padding:18px 10px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:14px;font-weight:600;min-height:70px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px var(--shadow);}
+.match-card:active{transform:scale(0.96);}
+.match-card.selected{border-color:var(--gold);background:rgba(200,136,58,0.1);}
+.match-card.matched{border-color:var(--vert);background:#e5f2e8;opacity:0.7;pointer-events:none;}
+.match-card.wrong-sel{border-color:var(--rouge);background:#fdeaea;}
+/* SCRAMBLE */
+.scramble-answer{min-height:52px;background:var(--paper);border-radius:12px;border:2px dashed rgba(200,136,58,0.3);margin:0 14px 12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.scramble-words{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;}
+.word-chip{background:var(--ink);color:var(--cream);border-radius:20px;padding:9px 15px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;user-select:none;}
+.word-chip:active{transform:scale(0.93);}
+.word-chip.used{opacity:0;pointer-events:none;}
+.word-chip.placed{background:var(--gold);color:var(--ink);cursor:pointer;}
+/* CONVERSATION */
+.convo-messages{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;}
+.msg{max-width:85%;}
+.msg.user{align-self:flex-end;}.msg.claude{align-self:flex-start;}
+.msg-bubble{padding:12px 15px;border-radius:18px;font-size:14px;line-height:1.55;}
+.msg.user .msg-bubble{background:var(--gold);color:var(--ink);border-bottom-right-radius:4px;}
+.msg.claude .msg-bubble{background:var(--paper);border:1px solid rgba(0,0,0,0.08);border-bottom-left-radius:4px;}
+.msg-time{font-size:10px;color:#bbb;margin-top:4px;padding:0 4px;}
+.convo-input-area{background:var(--ink);padding:12px 14px;display:flex;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,0.08);}
+.convo-input{flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:22px;padding:10px 16px;color:var(--cream);font-size:14px;outline:none;}
+.convo-input::placeholder{color:rgba(244,237,224,0.35);}
+.convo-send{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;}
+/* SETTINGS */
+.settings-section{padding:0 14px;margin-bottom:6px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border-radius:14px;padding:15px 16px;margin-bottom:8px;border:1px solid rgba(0,0,0,0.06);box-shadow:0 1px 6px var(--shadow);}
+.setting-info .si-title{font-size:14px;font-weight:600;}
+.setting-info .si-sub{font-size:11px;color:#999;margin-top:2px;}
+.toggle{width:50px;height:28px;border-radius:14px;background:#ddd;position:relative;cursor:pointer;transition:background 0.25s;flex-shrink:0;}
+.toggle.on{background:var(--gold);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:white;transition:transform 0.25s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+.toggle.on::after{transform:translateX(22px);}
+/* Speed controls */
+.speed-controls{display:flex;gap:6px;}
+.speed-btn{padding:6px 11px;border-radius:8px;font-size:11px;font-weight:700;background:var(--cream2);color:var(--ink);border:2px solid transparent;transition:all 0.15s;cursor:pointer;}
+.speed-btn.active{background:var(--gold);color:var(--ink);border-color:var(--gold-dk);}
+/* Listen again */
+.listen-again-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(200,136,58,0.18);border:1px solid var(--gold);border-radius:20px;padding:9px 18px;color:var(--gold-lt);font-size:13px;cursor:pointer;margin-top:12px;font-weight:500;}
+.listen-again-btn:active{background:rgba(200,136,58,0.35);}
+/* Avatar picker */
+.avatar-picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 0;}
+.av-opt{aspect-ratio:1;border-radius:50%;border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;transition:all 0.2s;background:var(--cream2);}
+.av-opt.selected{border-color:var(--gold);background:rgba(200,136,58,0.15);transform:scale(1.08);}
+/* Hero avatar */
+.hero-avatar-row{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+.hero-avatar{width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(200,136,58,0.1);flex-shrink:0;}
+/* Grammar step dots */
+.g-step-dots{display:flex;gap:6px;justify-content:center;padding:14px 0;}
+.g-dot{width:8px;height:8px;border-radius:50%;background:var(--cream2);}
+.g-dot.active{background:var(--gold);}
+.g-dot.done{background:var(--vert);}
+/* Grammar speak button */
+.ex-speak-btn{background:none;border:none;font-size:18px;cursor:pointer;padding:2px 4px;opacity:0.5;transition:opacity 0.15s;flex-shrink:0;}
+.ex-speak-btn:active{opacity:1;}
+.grammar-ex-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.grammar-ex-text{flex:1;}
+.ex-en{font-size:11px;color:#999;margin-top:3px;}
+.fb-explanation{font-size:13px;color:#555;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #eee;}
+/* Speaking feedback sections */
+.sf-section{margin-bottom:10px;}
+.sf-section-title{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.sf-section-body{font-size:13px;color:rgba(244,237,224,0.8);line-height:1.6;}
+.sf-score-row{display:flex;align-items:baseline;gap:8px;justify-content:center;margin-bottom:4px;}
+.sf-big{font-family:'Cormorant Garamond',serif;font-size:58px;}
+.sf-max{font-size:16px;color:rgba(244,237,224,0.35);}
+.play-model-btn{background:rgba(200,136,58,0.2);border:1px solid rgba(200,136,58,0.4);border-radius:20px;padding:5px 12px;color:var(--gold-lt);font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.transcript-preview{margin:6px 14px;background:var(--cream2);border-radius:12px;padding:12px 14px;font-size:13px;color:#555;min-height:44px;font-style:italic;border-left:3px solid var(--gold);}
+/* Name input in settings */
+.name-input{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid rgba(200,136,58,0.3);background:var(--paper);font-size:15px;outline:none;color:var(--ink);}
+.name-input:focus{border-color:var(--gold);}
+/* SHADOW */
+.shadow-area{padding:0 14px 14px;}
+.shadow-card{background:var(--paper);border-radius:var(--radius);padding:18px;border:1px solid rgba(200,136,58,0.2);}
+.shadow-phrase{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);text-align:center;margin:12px 0;line-height:1.3;}
+/* UTILITIES */
+.btn-primary{width:100%;padding:16px;background:var(--gold);color:var(--ink);border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;transition:transform 0.15s,opacity 0.2s;text-align:center;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-secondary{width:100%;padding:14px;background:transparent;color:var(--ink);border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid rgba(0,0,0,0.15);transition:background 0.15s;}
+.btn-secondary:active{background:rgba(0,0,0,0.05);}
+.loading-spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(200,136,58,0.2);border-top-color:var(--gold);animation:spin 0.8s linear infinite;margin:30px auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);border-radius:10px;padding:10px 18px;font-size:13px;z-index:500;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.think-dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);animation:dotBounce 1s ease-in-out infinite;}
+.think-dots span:nth-child(2){animation-delay:0.2s;}.think-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dotBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.confetti-piece{position:fixed;pointer-events:none;z-index:1000;width:8px;height:8px;border-radius:2px;animation:confettiFall 0.8s ease-out forwards;}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(120px) rotate(360deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="splash-flag">🇫🇷</div>
+  <div class="splash-name">Parler</div>
+  <div class="splash-tagline">Speak French in 90 Days</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="word-popup" id="wordPopup">
+  <div class="wp-word" id="wpWord"></div>
+  <div class="wp-phon" id="wpPhon"></div>
+  <div class="wp-def" id="wpDef"></div>
+  <button class="wp-add" onclick="addWordToSRS()">+ Add to flashcards</button>
+</div>
+<div id="app">
+  <!-- ONBOARDING -->
+  <div class="screen hidden fullscreen" id="screen-onboard">
+    <div class="onboard-screen" id="onboard-content"></div>
+  </div>
+  <!-- PLACEMENT -->
+  <div class="screen hidden fullscreen" id="screen-placement">
+    <div class="placement-card" id="placement-content"></div>
+  </div>
+  <!-- HOME -->
+  <div class="screen hidden" id="screen-home">
+    <div class="topbar">
+      <div class="topbar-title">Parler 🇫🇷</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="topbar-xp" id="home-xp">0 XP</span>
+        <div class="topbar-streak" id="home-streak">🔥 0</div>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-hello" id="hero-greeting">Good morning</div>
+      <div class="hero-avatar-row">
+        <div class="hero-avatar" id="hero-avatar">🥐</div>
+        <div>
+          <div class="hero-title">Welcome back,<br><em id="hero-name">friend</em>!</div>
+          <div class="level-chip"><div class="level-dot"></div><span id="hero-level-label">Beginner · A0</span></div>
+        </div>
+      </div>
+      <div class="xp-section">
+        <div class="xp-labels"><span>Today's progress</span><span id="xp-today-label">0 / 100 XP</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="sec-head">Today</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="stat-streak">0</div><div class="stat-lbl">🔥 Streak</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-words">0</div><div class="stat-lbl">📚 Words</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-mins">0</div><div class="stat-lbl">⏱ Min</div></div>
+    </div>
+    <div class="sec-head">Word of the Day</div>
+    <div id="wotd-zone"></div>
+    <div id="bookmarks-zone"></div>
+    <div class="sec-head">Today's Plan</div>
+    <div class="plan-list" id="plan-list"></div>
+    <div class="sec-head">French Culture Tip</div>
+    <div id="culture-zone"></div>
+    <div style="height:20px"></div>
+  </div>
+  <!-- FLASHCARDS -->
+  <div class="screen hidden fullscreen" id="screen-flash">
+    <div class="fc-header">
+      <button class="topbar-back" onclick="exitActivity()">←</button>
+      <div style="text-align:center">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream)">Flashcards</div>
+        <div class="fc-counter" id="fc-counter">1 / 10</div>
+      </div>
+      <div id="fc-mode-label" style="font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase">Flip</div>
+    </div>
+    <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-prog" style="width:0%"></div></div>
+    <div id="fc-game-area"></div>
+  </div>
+  <!-- LISTENING -->
+  <div class="screen hidden fullscreen" id="screen-listen">
+    <div class="listen-hero">
+      <button class="topbar-back" style="position:absolute;top:14px;left:14px;color:var(--cream);font-size:22px" onclick="exitActivity()">←</button>
+      <div style="padding-top:10px">
+        <div class="listen-sub">Listening Practice</div>
+        <div class="listen-title" id="listen-title">Loading...</div>
+      </div>
+    </div>
+    <div id="listen-content"></div>
+  </div>
+  <!-- SPEAKING -->
+  <div class="screen hidden fullscreen" id="screen-speak">
+    <div class="speak-hero">
+      <button class="topbar-back" style="position:absolute;top:14px;left:14px;color:white;font-size:22px" onclick="exitActivity()">←</button>
+      <div style="padding-top:10px">
+        <div class="listen-sub">Speaking Practice</div>
+        <div class="listen-title" id="speak-mode-title">Free Speaking</div>
+      </div>
+    </div>
+    <div id="speak-content"></div>
+  </div>
+  <!-- READING -->
+  <div class="screen hidden fullscreen" id="screen-read">
+    <div class="read-hero">
+      <button class="topbar-back" style="position:absolute;top:14px;left:14px;color:white;font-size:22px" onclick="exitActivity()">←</button>
+      <div style="padding-top:10px">
+        <div class="listen-sub">Reading Practice</div>
+        <div class="listen-title" id="read-title">Reading</div>
+      </div>
+    </div>
+    <div id="read-content"></div>
+  </div>
+  <!-- GRAMMAR -->
+  <div class="screen hidden fullscreen" id="screen-grammar">
+    <div class="topbar">
+      <button class="topbar-back" onclick="exitActivity()">←</button>
+      <div class="topbar-title">Grammar Lesson</div>
+      <div id="grammar-step-label" style="font-size:12px;color:var(--gold);font-weight:600">1 / 4</div>
+    </div>
+    <div id="grammar-content"></div>
+  </div>
+  <!-- CONVERSATION -->
+  <div class="screen hidden fullscreen" id="screen-convo">
+    <div class="topbar" style="background:var(--rouge)">
+      <button class="topbar-back" onclick="exitActivity()">←</button>
+      <div class="topbar-title">Free Conversation</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.6)">with Claire</div>
+    </div>
+    <div class="convo-messages" id="convo-messages"></div>
+    <div class="convo-input-area">
+      <input class="convo-input" id="convo-input" placeholder="Type in French..." onkeydown="if(event.key==='Enter')sendConvoMessage()">
+      <button class="convo-send" onclick="sendConvoMessage()">➤</button>
+    </div>
+  </div>
+  <!-- PROGRESS -->
+  <div class="screen hidden" id="screen-progress">
+    <div class="topbar"><div class="topbar-title">My Progress</div></div>
+    <div class="prog-hero">
+      <div class="prog-level-big" id="prog-level">A0</div>
+      <div class="prog-level-label" id="prog-level-name">Beginner</div>
+    </div>
+    <div class="sec-head">Skills</div>
+    <div class="skill-bars" id="skill-bars"></div>
+    <div class="sec-head">90-Day Roadmap</div>
+    <div class="roadmap" id="roadmap-list"></div>
+    <div class="sec-head">Activity</div>
+    <div class="streak-grid">
+      <div class="sg-title">Last 13 weeks</div>
+      <div class="sg-cells" id="sg-cells"></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <!-- SETTINGS -->
+  <div class="screen hidden" id="screen-settings">
+    <div class="topbar"><div class="topbar-title">Settings</div></div>
+    <div class="sec-head">Profile</div>
+    <div class="settings-section">
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase">Your name</div>
+        <input class="name-input" id="username-input" placeholder="Enter your name" oninput="saveUsername(this.value)">
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px;margin-top:8px;">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase">Your avatar — French culture icons</div>
+        <div class="avatar-picker-grid" id="avatar-picker"></div>
+      </div>
+    </div>
+    <div class="sec-head">Learning</div>
+    <div class="settings-section">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="si-title">Auto-pronounce words</div>
+          <div class="si-sub">Speak words aloud when revealed</div>
+        </div>
+        <div class="toggle on" id="toggle-audio" onclick="toggleSetting('autoAudio')"></div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="si-title">Café ambience sounds</div>
+          <div class="si-sub">Background sounds during lessons</div>
+        </div>
+        <div class="toggle" id="toggle-ambience" onclick="toggleSetting('ambience')"></div>
+      </div>
+    </div>
+    <div class="sec-head">Saved Words</div>
+    <div class="settings-section" id="settings-bookmarks"></div>
+    <div class="sec-head">Data</div>
+    <div class="settings-section">
+      <button class="setting-row" style="width:100%;cursor:pointer" onclick="resetProgress()">
+        <div class="setting-info">
+          <div class="si-title" style="color:var(--rouge)">Reset all progress</div>
+          <div class="si-sub">Start over from the beginning</div>
+        </div>
+        <div style="color:var(--rouge);font-size:20px">🗑</div>
+      </button>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="navigate('home')"><span class="ni">🏠</span>Home</button>
+    <button class="nav-btn" id="nav-flash" onclick="navigate('flash')"><span class="ni">🃏</span>Cards</button>
+    <button class="nav-btn" id="nav-progress" onclick="navigate('progress')"><span class="ni">📊</span>Progress</button>
+    <button class="nav-btn" id="nav-settings" onclick="navigate('settings')"><span class="ni">⚙️</span>Settings</button>
+  </nav>
+</div>
+<!-- iPhone install banner -->
+<div id="install-banner">
+  <button class="ib-close" onclick="dismissInstall()">×</button>
+  <div class="ib-title">📱 Add Parler to your Home Screen</div>
+  <div class="ib-step"><div class="ib-num">1</div><span>Tap the <strong>Share button</strong> ⎙ at the bottom of Safari</span></div>
+  <div class="ib-step"><div class="ib-num">2</div><span>Scroll down and tap <strong>"Add to Home Screen"</strong></span></div>
+  <div class="ib-step"><div class="ib-num">3</div><span>Tap <strong>"Add"</strong> — Parler appears as an app icon 🇫🇷</span></div>
+</div>
+
+<script>
+const STORAGE_KEY='parler_v3';
+const API_URL='https://api.anthropic.com/v1/messages';
+const MODEL='claude-sonnet-4-20250514';
+let UP=null,currentScreen=null,convoHistory=[],wordPopupTimeout=null,currentPopupWord=null;
+const defaultProfile={
+  name:'',avatar:'🥐',level:0,cefrLabel:'A0',dailyGoalXP:100,todayXP:0,totalXP:0,
+  streak:0,lastActiveDate:'',totalWords:0,totalMinutes:0,sessionLog:[],
+  srsCards:[],grammarLog:{},
+  skillScores:{listening:20,speaking:15,reading:20,vocabulary:25,grammar:15},
+  weekActivity:Array(91).fill(0),onboardDone:false,
+  settings:{autoAudio:true,ambience:false},
+  achievements:[],dailyPlanDate:'',dailyPlan:[],
+  bookmarkedWords:[],wotdDate:''
+};
+function loadProfile(){
+  const keys=['parler_v3','parler_v2','parler_v4','parler_v1'];
+  for(const k of keys){
+    try{
+      const r=localStorage.getItem(k);
+      if(r){
+        const parsed=JSON.parse(r);
+        UP={...defaultProfile,...parsed};
+        if(k!==STORAGE_KEY){localStorage.setItem(STORAGE_KEY,JSON.stringify(UP));localStorage.removeItem(k);}
+        return;
+      }
+    }catch(e){}
+  }
+  UP={...defaultProfile};
+}
+function saveProfile(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(UP));}catch(e){}}
+function resetProgress(){if(!confirm('Reset all your progress and start over?'))return;localStorage.removeItem(STORAGE_KEY);location.reload();}
+
+/* NAV */
+function navigate(name,opts={}){
+  const mains=['home','flash','progress','settings'];
+  const isMain=mains.includes(name);
+  const nav=document.getElementById('bottom-nav');
+  if(currentScreen&&currentScreen!==name){
+    const prev=document.getElementById('screen-'+currentScreen);
+    if(prev){prev.className='screen past'+(prev.classList.contains('fullscreen')?' fullscreen':'');setTimeout(()=>{if(prev.className.includes('past'))prev.className='screen hidden'+(prev.classList.contains('fullscreen')?' fullscreen':'');},400);}
+  }
+  currentScreen=name;
+  const el=document.getElementById('screen-'+name);
+  if(el)el.className='screen active'+(el.classList.contains('fullscreen')?' fullscreen':'');
+  if(isMain){nav.classList.remove('hidden-nav');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const btn=document.getElementById('nav-'+name);if(btn)btn.classList.add('active');}
+  else nav.classList.add('hidden-nav');
+  if(name==='home')initHome();
+  if(name==='flash'&&!opts.skipInit)initFlashCardScreen();
+  if(name==='progress')initProgress();
+  if(name==='settings')initSettings();
+}
+function exitActivity(){navigate('home',{back:true});}
+
+/* API */
+async function callClaude(sys,msg,max=800){
+  try{
+    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:MODEL,max_tokens:max,system:sys,messages:[{role:'user',content:msg}]})});
+    if(!r.ok)throw new Error('API '+r.status);
+    const d=await r.json();
+    return d.content.map(b=>b.text||'').join('');
+  }catch(e){console.error(e);return null;}
+}
+async function callClaudeJSON(sys,msg,max=1000){
+  const raw=await callClaude(sys,msg,max);
+  if(!raw)return null;
+  try{return JSON.parse(raw.replace(/```json\n?|\n?```/g,'').trim());}
+  catch(e){console.error('JSON parse',e);return null;}
+}
+
+/* TTS */
+const SPEEDS=[{l:'Slow',r:0.45},{l:'Normal',r:0.62},{l:'Fast',r:0.82}];
+let currentSpeedIdx=1; // default Normal
+
+function speak(text,rate){
+  // Auto-speak (respects autoAudio setting)
+  if(!UP?.settings?.autoAudio||!window.speechSynthesis)return;
+  _doSpeak(text, rate!==undefined?rate:SPEEDS[currentSpeedIdx].r);
+}
+function speakForce(text,rate){
+  // Always speak regardless of autoAudio (user-initiated taps)
+  if(!window.speechSynthesis)return;
+  _doSpeak(text, rate!==undefined?rate:SPEEDS[currentSpeedIdx].r);
+}
+function _doSpeak(text,rate){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR'; u.rate=rate;
+  const voices=window.speechSynthesis.getVoices();
+  const fr=voices.find(v=>v.lang==='fr-FR')||voices.find(v=>v.lang.startsWith('fr'));
+  if(fr)u.voice=fr;
+  window.speechSynthesis.speak(u);
+}
+function setListenSpeed(idx){
+  currentSpeedIdx=idx;
+  document.querySelectorAll('.speed-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+}
+
+/* SPLASH */
+function dismissInstall(){
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('parler_install_dismissed','1');
+}
+function checkInstallBanner(){
+  // Only show on iOS Safari when not already installed as PWA
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandaloneMode=window.navigator.standalone===true;
+  const dismissed=localStorage.getItem('parler_install_dismissed');
+  if(isIOS&&!isInStandaloneMode&&!dismissed){
+    setTimeout(()=>document.getElementById('install-banner').classList.add('show'),3000);
+  }
+}
+
+window.addEventListener('load',()=>{
+  window.speechSynthesis&&window.speechSynthesis.getVoices();
+  loadProfile();updateStreak();checkInstallBanner();
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('fade-out');
+    setTimeout(()=>{
+      document.getElementById('splash').style.display='none';
+      if(!UP.onboardDone)startOnboarding();
+      else navigate('home');
+    },700);
+  },2200);
+});
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(UP.lastActiveDate!==today){
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    if(UP.lastActiveDate===yest.toDateString())UP.streak+=1;
+    else if(UP.lastActiveDate!=='')UP.streak=1;
+    else UP.streak=1;
+    UP.lastActiveDate=today;UP.todayXP=0;UP.dailyPlanDate='';saveProfile();
+  }
+}
+
+/* ONBOARDING */
+const onboardSteps=[
+  {step:'Step 1 of 3',title:'Welcome!',sub:'Why are you learning French?',
+   opts:[{emoji:'✈️',text:'Travel to France'},{emoji:'💼',text:'Work or career'},{emoji:'❤️',text:'Love or family'},{emoji:'🎬',text:'Films and culture'}]},
+  {step:'Step 2 of 3',title:'Every day...',sub:'How much time can you practice?',
+   opts:[{emoji:'⚡',text:'5–10 minutes'},{emoji:'🌿',text:'15–20 minutes'},{emoji:'🔥',text:'30 minutes'},{emoji:'💪',text:'1 hour or more'}]},
+  {step:'Step 3 of 3',title:'Your level?',sub:'Have you studied French before?',
+   opts:[{emoji:'🐣',text:'Never — starting from zero'},{emoji:'📚',text:'A little from school'},{emoji:'🗣',text:'I can hold a basic conversation'},{emoji:'📰',text:'I read and understand quite well'}]}
+];
+let obStep=0,obSelections=[];
+function startOnboarding(){navigate('onboard');renderOnboardStep();}
+function renderOnboardStep(){
+  const s=onboardSteps[obStep];
+  document.getElementById('onboard-content').innerHTML=`
+    <div class="ob-dots">${onboardSteps.map((_,i)=>`<div class="ob-dot ${i===obStep?'active':''}"></div>`).join('')}</div>
+    <div class="ob-step">${s.step}</div>
+    <div class="ob-title">${s.title}</div>
+    <div class="ob-sub">${s.sub}</div>
+    <div class="ob-options">${s.opts.map((o,i)=>`<button class="ob-opt" onclick="selectOb(${i},this)"><span class="oo-emoji">${o.emoji}</span>${o.text}</button>`).join('')}</div>
+    <button class="ob-next" id="ob-next-btn" disabled onclick="nextObStep()">${obStep<onboardSteps.length-1?'Continue →':'Start placement test →'}</button>`;
+}
+function selectOb(i,btn){document.querySelectorAll('.ob-opt').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');obSelections[obStep]=i;document.getElementById('ob-next-btn').disabled=false;}
+function nextObStep(){obStep++;if(obStep>=onboardSteps.length){const m=[0,0.5,1.5,2.5];UP.level=m[obSelections[2]||0];UP.cefrLabel=getLevelLabel(UP.level);startPlacementTest();}else renderOnboardStep();}
+
+/* PLACEMENT TEST */
+const placementQs=[
+  {q:'What does "bonjour" mean?',opts:['Hello','Goodbye','Thank you','Sorry'],ans:0},
+  {q:'Fill in the blank — Je ___ fatigué ce soir.',opts:['suis','es','ai','ont'],ans:0},
+  {q:'Which is correct for "I would like a coffee"?',opts:['Je voudrais un café','Je suis un café','J\'ai un café','Je mange un café'],ans:0},
+  {q:'Fill in the blank — Hier, elle ___ au cinéma.',opts:['est allée','va','ira','allait toujours'],ans:0},
+  {q:'Fill in the blank — Bien qu\'il ___ tard, elle continue à travailler.',opts:['soit','est','sera','a été'],ans:0},
+];
+let ptIdx=0,ptScore=0,ptAnswered=false;
+function startPlacementTest(){ptIdx=0;ptScore=0;ptAnswered=false;navigate('placement');renderPlacementQ();}
+function renderPlacementQ(){
+  const q=placementQs[ptIdx];
+  document.getElementById('placement-content').innerHTML=`
+    <div class="pt-header"><div class="pt-label">Level placement test</div><div class="pt-counter">${ptIdx+1} / ${placementQs.length}</div></div>
+    <div class="pt-progress"><div class="pt-fill" style="width:${(ptIdx/placementQs.length)*100}%"></div></div>
+    <div class="pt-question">${q.q}</div>
+    <div class="pt-options">${q.opts.map((o,i)=>`<button class="pt-opt" onclick="answerPlacement(${i},this)">${o}</button>`).join('')}</div>`;
+  ptAnswered=false;
+}
+function answerPlacement(idx,btn){
+  if(ptAnswered)return;ptAnswered=true;
+  const q=placementQs[ptIdx];
+  if(idx===q.ans){btn.classList.add('correct');ptScore++;}
+  else{btn.classList.add('wrong');document.querySelectorAll('.pt-opt')[q.ans].classList.add('correct');}
+  setTimeout(()=>{ptIdx++;if(ptIdx>=placementQs.length)finishPlacement();else renderPlacementQ();},1100);
+}
+function finishPlacement(){
+  const m=[0,0.3,0.8,1.5,2.2,3.0];
+  UP.level=Math.max(UP.level,m[ptScore]);UP.cefrLabel=getLevelLabel(UP.level);
+  UP.onboardDone=true;saveProfile();
+  showToast('🎉 Level detected: '+UP.cefrLabel);navigate('home');
+}
+
+/* LEVEL */
+function getLevelLabel(l){if(l<0.5)return'A0';if(l<1.0)return'A1';if(l<1.8)return'A2';if(l<2.5)return'B1';if(l<3.2)return'B2';return'C1';}
+function getLevelName(c){return{A0:'Beginner',A1:'False Beginner',A2:'Elementary',B1:'Intermediate',B2:'Upper Intermediate',C1:'Advanced'}[c]||'Beginner';}
+
+/* HOME */
+function initHome(){
+  UP.cefrLabel=getLevelLabel(UP.level);
+  const h=new Date().getHours();
+  const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('hero-greeting').textContent=g;
+  document.getElementById('hero-name').textContent=UP.name||'friend';
+  const avEl=document.getElementById('hero-avatar');
+  if(avEl)avEl.textContent=UP.avatar||'🥐';
+  document.getElementById('hero-level-label').textContent=getLevelName(UP.cefrLabel)+' · '+UP.cefrLabel;
+  const pct=Math.min(100,(UP.todayXP/UP.dailyGoalXP)*100);
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-today-label').textContent=UP.todayXP+' / '+UP.dailyGoalXP+' XP';
+  document.getElementById('home-xp').textContent=UP.totalXP+' XP';
+  document.getElementById('home-streak').textContent='🔥 '+UP.streak;
+  document.getElementById('stat-streak').textContent=UP.streak;
+  document.getElementById('stat-words').textContent=UP.srsCards.length;
+  document.getElementById('stat-mins').textContent=UP.totalMinutes;
+  renderWOTD();
+  renderBookmarksHome();
+  buildDailyPlan();
+  renderCultureCard();
+}
+
+/* WORD OF THE DAY */
+const wotdList=[
+  {fr:'flâner',ph:'/flɑ.ne/',en:'to stroll / wander without hurry',ex:'J\'aime <em>flâner</em> dans les rues de Paris le dimanche.',tip:'Very French concept — purposeful aimlessness!'},
+  {fr:'dépaysement',ph:'/de.pɛ.iz.mɑ̃/',en:'the feeling of being in a foreign place',ex:'Le voyage m\'a donné un sentiment de <em>dépaysement</em> total.',tip:'No direct English equivalent — that\'s why French is worth learning!'},
+  {fr:'quand même',ph:'/kɑ̃ mɛm/',en:'even so / still / anyway',ex:'C\'est difficile, mais je vais essayer <em>quand même</em>.',tip:'One of the most-used phrases in spoken French.'},
+  {fr:'avoir le cafard',ph:'/a.vwaʁ lə ka.faʁ/',en:'to feel down / have the blues',ex:'Aujourd\'hui j\'ai <em>le cafard</em> — il pleut et je suis seul.',tip:'Literally "to have the cockroach" — French is poetic in strange ways.'},
+  {fr:'se débrouiller',ph:'/sə de.bʁu.je/',en:'to manage / figure it out',ex:'Je ne parle pas parfaitement, mais je me <em>débrouille</em>.',tip:'A key phrase — natives will love you for using it.'},
+  {fr:'bref',ph:'/bʁɛf/',en:'in short / anyway / to cut it short',ex:'<em>Bref</em>, c\'était une bonne soirée.',tip:'Extremely common in conversation as a filler/transition word.'},
+  {fr:'avoir du mal à',ph:'/a.vwaʁ dy mal a/',en:'to have trouble doing something',ex:'J\'<em>ai du mal à</em> comprendre l\'accent du sud.',tip:'More natural than "c\'est difficile" in conversation.'},
+];
+function renderWOTD(){
+  const today=new Date().toDateString();
+  const idx=new Date().getDay()%wotdList.length;
+  const w=wotdList[idx];
+  const isBookmarked=UP.bookmarkedWords.some(b=>b.fr===w.fr);
+  document.getElementById('wotd-zone').innerHTML=`
+    <div class="wotd-card">
+      <div class="wotd-label">
+        <span>⭐ Word / Expression of the Day</span>
+        <button class="wotd-bookmark ${isBookmarked?'saved':''}" id="wotd-bm-btn" onclick="toggleWOTDBookmark()" title="${isBookmarked?'Saved!':'Save for later'}">
+          ${isBookmarked?'🔖':'🔖'}
+        </button>
+      </div>
+      <div class="wotd-french">${w.fr}</div>
+      <div class="wotd-phonetic">${w.ph}</div>
+      <div class="wotd-english">${w.en}</div>
+      <div class="wotd-example">${w.ex}</div>
+      <div style="font-size:12px;color:rgba(244,237,224,0.45);margin-top:10px;font-style:italic">💡 ${w.tip}</div>
+      <button class="wotd-play" onclick="speakForce('${w.fr.replace(/'/g,"\\'")}',0.55)">🔊 Hear it</button>
+    </div>`;
+}
+function toggleWOTDBookmark(){
+  const idx=new Date().getDay()%wotdList.length;
+  const w=wotdList[idx];
+  const pos=UP.bookmarkedWords.findIndex(b=>b.fr===w.fr);
+  if(pos>-1){UP.bookmarkedWords.splice(pos,1);showToast('Removed from saved words');}
+  else{UP.bookmarkedWords.push(w);showToast('🔖 Saved! Find it in Settings → Saved Words');}
+  saveProfile();renderWOTD();renderBookmarksHome();
+}
+function renderBookmarksHome(){
+  const zone=document.getElementById('bookmarks-zone');
+  if(!UP.bookmarkedWords||UP.bookmarkedWords.length===0){zone.innerHTML='';return;}
+  zone.innerHTML=`
+    <div class="sec-head">Saved Words</div>
+    <div class="bookmarks-section">
+      ${UP.bookmarkedWords.map((w,i)=>`
+        <div class="bookmark-chip">
+          <div class="bc-left">
+            <div class="bc-word">${w.fr}</div>
+            <div class="bc-def">${w.en}</div>
+          </div>
+          <button class="bc-remove" onclick="removeBookmark(${i})">✕</button>
+        </div>`).join('')}
+    </div>`;
+}
+function removeBookmark(i){UP.bookmarkedWords.splice(i,1);saveProfile();renderBookmarksHome();showToast('Removed');}
+
+/* DAILY PLAN */
+const planTemplates=[
+  {id:'listen', icon:'🎧',iconClass:'icon-blue',  name:'Listening',   sub:'Listen & understand French • 5 min', xp:20,activity:'listen'},
+  {id:'flash',  icon:'🃏',iconClass:'icon-gold',  name:'Flashcards',  sub:'Review your word deck • 5 min',       xp:15,activity:'flash-srs'},
+  {id:'grammar',icon:'📖',iconClass:'icon-purple',name:'Grammar',     sub:'Learn a grammar rule • 5 min',        xp:20,activity:'grammar'},
+  {id:'speak',  icon:'🗣',iconClass:'icon-red',   name:'Speaking',    sub:'Practice speaking out loud • 5 min',  xp:25,activity:'speak'},
+  {id:'read',   icon:'📄',iconClass:'icon-green', name:'Reading',     sub:'Read a French text • 5 min',          xp:20,activity:'read'},
+  {id:'convo',  icon:'💬',iconClass:'icon-red',   name:'Conversation',sub:'Chat freely in French • 5 min',       xp:30,activity:'convo',minLevel:1.5},
+];
+function buildDailyPlan(){
+  const today=new Date().toDateString();
+  if(UP.dailyPlanDate!==today){
+    UP.dailyPlan=planTemplates.filter(p=>!p.minLevel||UP.level>=p.minLevel).map(p=>({...p,done:false,progress:0}));
+    UP.dailyPlanDate=today;saveProfile();
+  }
+  renderPlanCards();
+}
+function renderPlanCards(){
+  document.getElementById('plan-list').innerHTML=UP.dailyPlan.map((p)=>{
+    const badgeClass=p.done?'badge-green':'badge-gold';
+    const badgeText=p.done?'✓ Done':p.xp+' XP';
+    return`<div class="plan-card ${p.done?'completed':''}" onclick="launchActivity('${p.activity}')">
+      <div class="plan-card-body">
+        <div class="plan-icon ${p.iconClass}">${p.icon}</div>
+        <div class="plan-info"><div class="plan-name">${p.name}</div><div class="plan-sub">${p.sub}</div></div>
+        <div class="plan-badge ${badgeClass}">${badgeText}</div>
+      </div>
+      <div class="plan-prog-bar"><div class="plan-prog-fill" style="width:${p.progress}%"></div></div>
+    </div>`;
+  }).join('');
+}
+function markPlanDone(actId,xp){
+  const plan=UP.dailyPlan.find(p=>p.activity===actId||p.id===actId);
+  if(plan&&!plan.done){
+    plan.done=true;plan.progress=100;
+    UP.todayXP=Math.min(UP.dailyGoalXP,UP.todayXP+(xp||plan.xp));
+    UP.totalXP+=(xp||plan.xp);UP.totalMinutes+=5;
+    UP.weekActivity[90]=Math.min(4,(UP.weekActivity[90]||0)+1);
+    adjustSkill(actId);saveProfile();confettiBurst();
+    showToast('+'+(xp||plan.xp)+' XP — '+plan.name+' complete!');
+  }
+}
+function adjustSkill(actId){
+  const map={listen:'listening',speak:'speaking',read:'reading','flash-srs':'vocabulary',grammar:'grammar',convo:'speaking'};
+  const sk=map[actId];
+  if(sk&&UP.skillScores[sk]<100)UP.skillScores[sk]=Math.min(100,UP.skillScores[sk]+3);
+  const avg=Object.values(UP.skillScores).reduce((a,b)=>a+b,0)/5;
+  if(avg>60&&UP.level<1)UP.level=1;
+  else if(avg>75&&UP.level<2)UP.level=2;
+  else if(avg>85&&UP.level<3)UP.level=3;
+  UP.cefrLabel=getLevelLabel(UP.level);
+}
+
+/* CULTURE */
+const cultureCards=[
+  {emoji:'🥐',title:'The croissant — myth vs reality',body:'The croissant is actually Austrian, not French! Introduced to France in the 19th century, it became the symbol of the Parisian breakfast. Key fact: a straight croissant is made with pure butter; a curved one uses margarine.'},
+  {emoji:'🗣',title:'Tu vs Vous — when to use which',body:'"Tu" is informal — for friends, family, children. "Vous" is formal or plural. When in doubt, use "vous". The French appreciate respect. Among young people, "tu" is almost universal.'},
+  {emoji:'🍷',title:'L\'apéro — a French institution',body:'The apéritif isn\'t just a drink — it\'s a social ritual. Around 6–7pm, friends gather with pastis, kir or wine. The apéro is conversation before the meal. Never be in a rush.'},
+  {emoji:'💋',title:'La bise — the complete guide',body:'La bise (cheek greeting) varies by region: 1 kiss in Brittany, 2 in Paris, 3 in Provence, 4 in some areas! When in doubt, wait for the other person to initiate. Between men, a handshake is also normal.'},
+  {emoji:'🎬',title:'Verlan — French spoken backwards',body:'Verlan flips syllables: "l\'envers" → "verlan". "Chelou" = "louche" (shady/weird), "ouf" = "fou" (crazy), "meuf" = "femme" (woman). Born in the suburbs, now part of everyday French.'},
+];
+function renderCultureCard(){
+  const c=cultureCards[new Date().getDay()%cultureCards.length];
+  document.getElementById('culture-zone').innerHTML=`
+    <div class="culture-card">
+      <div class="culture-tag">🇫🇷 Did you know?</div>
+      <span class="culture-emoji">${c.emoji}</span>
+      <div class="culture-title">${c.title}</div>
+      <div class="culture-body">${c.body}</div>
+    </div>`;
+}
+
+/* LAUNCH ACTIVITY */
+function launchActivity(actId){
+  if(actId==='listen')    {navigate('listen'); initListenScreen();}
+  if(actId==='flash-srs') {navigate('flash');  initFlashCardScreen(true);}
+  if(actId==='grammar')   {navigate('grammar');initGrammarScreen();}
+  if(actId==='speak')     {navigate('speak');  initSpeakScreen();}
+  if(actId==='read')      {navigate('read');   initReadScreen();}
+  if(actId==='convo')     {navigate('convo');  initConvoScreen();}
+}
+
+/* SRS */
+const starterWords=[
+  {id:'w1', fr:'bonjour',         en:'hello',              ph:'/bɔ̃.ʒuʁ/',      emoji:'👋',ex:'Bonjour ! Comment ça va ?'},
+  {id:'w2', fr:'merci',           en:'thank you',          ph:'/mɛʁ.si/',        emoji:'🙏',ex:'Merci beaucoup pour votre aide !'},
+  {id:'w3', fr:"s'il vous plaît", en:'please',             ph:'/sil vu plɛ/',    emoji:'😊',ex:"Un café, s'il vous plaît."},
+  {id:'w4', fr:'oui',             en:'yes',                ph:'/wi/',             emoji:'✅',ex:'Oui, je comprends.'},
+  {id:'w5', fr:'non',             en:'no',                 ph:'/nɔ̃/',            emoji:'❌',ex:'Non, merci.'},
+  {id:'w6', fr:'je veux',         en:'I want',             ph:'/ʒə vø/',         emoji:'🙋',ex:'Je veux apprendre le français.'},
+  {id:'w7', fr:'manger',          en:'to eat',             ph:'/mɑ̃.ʒe/',        emoji:'🍽',ex:"Je voudrais manger une baguette."},
+  {id:'w8', fr:'eau',             en:'water',              ph:'/o/',              emoji:'💧',ex:"Une carafe d'eau, s'il vous plaît."},
+  {id:'w9', fr:'maison',          en:'house / home',       ph:'/mɛ.zɔ̃/',        emoji:'🏠',ex:'Ma maison est grande.'},
+  {id:'w10',fr:'beau',            en:'beautiful',          ph:'/bo/',             emoji:'✨',ex:"Quel beau temps aujourd'hui !"},
+  {id:'w11',fr:"aujourd'hui",     en:'today',              ph:"/o.ʒuʁ.dɥi/",    emoji:'📅',ex:"Aujourd'hui, je travaille à la maison."},
+  {id:'w12',fr:'ami',             en:'friend',             ph:'/a.mi/',           emoji:'🤝',ex:'C\'est mon meilleur ami.'},
+  {id:'w13',fr:'parler',          en:'to speak',           ph:'/paʁ.le/',        emoji:'🗣',ex:'Je veux parler couramment français.'},
+  {id:'w14',fr:'comprendre',      en:'to understand',      ph:'/kɔ̃.pʁɑ̃dʁ/',    emoji:'🧠',ex:'Je ne comprends pas, pouvez-vous répéter ?'},
+  {id:'w15',fr:'baguette',        en:'baguette',           ph:'/ba.ɡɛt/',        emoji:'🥖',ex:"Je prends une baguette tradition, s'il vous plaît."},
+];
+function initSRS(){
+  if(UP.srsCards.length===0){
+    UP.srsCards=starterWords.map(w=>({...w,interval:1,repetition:0,easeFactor:2.5,nextReview:new Date().toDateString(),history:[]}));
+    saveProfile();
+  }
+}
+function getDueCards(){const now=new Date();return UP.srsCards.filter(c=>new Date(c.nextReview)<=now);}
+function sm2Update(card,q){
+  const qi=[1,2,3,5][q];
+  if(qi<3){card.repetition=0;card.interval=1;}
+  else{if(card.repetition===0)card.interval=1;else if(card.repetition===1)card.interval=6;else card.interval=Math.round(card.interval*card.easeFactor);card.repetition++;}
+  card.easeFactor=Math.max(1.3,card.easeFactor+0.1-(5-qi)*(0.08+(5-qi)*0.02));
+  const next=new Date();next.setDate(next.getDate()+card.interval);
+  card.nextReview=next.toDateString();card.history.push({date:new Date().toDateString(),q});
+}
+
+/* FLASHCARDS */
+let fcCards=[],fcIdx=0,fcFlipped=false,fcMode='flip';
+function initFlashCardScreen(fromPlan=false){
+  initSRS();
+  const due=getDueCards();
+  fcCards=due.length>0?due.slice(0,15):UP.srsCards.slice(0,10);
+  fcIdx=0;fcFlipped=false;
+  const modes=['flip','match','scramble'];
+  fcMode=fromPlan?modes[Math.floor(Math.random()*modes.length)]:'flip';
+  document.getElementById('fc-mode-label').textContent={flip:'Flip',match:'Match',scramble:'Order'}[fcMode];
+  renderFCGame();
+}
+function renderFCGame(){
+  if(fcIdx>=fcCards.length){completeFCSession();return;}
+  document.getElementById('fc-prog').style.width=((fcIdx/fcCards.length)*100)+'%';
+  document.getElementById('fc-counter').textContent=(fcIdx+1)+' / '+fcCards.length;
+  if(fcMode==='flip')renderFlipCard();
+  else if(fcMode==='match')renderMatchGame();
+  else renderScramble();
+}
+function renderFlipCard(){
+  const c=fcCards[fcIdx];fcFlipped=false;
+  document.getElementById('fc-game-area').innerHTML=`
+    <div class="fc-arena">
+      <div class="fc-card-wrap">
+        <div class="fc-card" id="fc-main" onclick="flipCard()">
+          <div class="fc-face">
+            <div class="fc-emoji">${c.emoji}</div>
+            <div class="fc-question-label">What does this mean?</div>
+            <div class="fc-word">${c.fr}</div>
+            <div class="fc-tap-hint">Tap to reveal →</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-emoji">${c.emoji}</div>
+            <div class="fc-word-back">${c.fr}</div>
+            <div class="fc-phonetic">${c.ph}</div>
+            <div class="fc-example">"${c.ex}"</div>
+            <div class="fc-english">= ${c.en}</div>
+            <button class="listen-again-btn" onclick="event.stopPropagation();speakForce('${c.fr.replace(/'/g,"\\'")}')">🔊 Hear it again</button>
+          </div>
+        </div>
+      </div>
+      <div class="rating-row" id="rating-row" style="display:none">
+        <button class="rating-btn btn-again" onclick="rateFCCard(0)"><span>😵</span>Again</button>
+        <button class="rating-btn btn-hard"  onclick="rateFCCard(1)"><span>😐</span>Hard</button>
+        <button class="rating-btn btn-good"  onclick="rateFCCard(2)"><span>🙂</span>Good</button>
+        <button class="rating-btn btn-easy"  onclick="rateFCCard(3)"><span>😄</span>Easy</button>
+      </div>
+    </div>`;
+  if(UP.settings.autoAudio)setTimeout(()=>speak(c.fr),400);
+}
+function flipCard(){if(fcFlipped)return;fcFlipped=true;document.getElementById('fc-main').classList.add('flipped');document.getElementById('rating-row').style.display='flex';speakForce(fcCards[fcIdx].fr);}
+function rateFCCard(q){sm2Update(fcCards[fcIdx],q);saveProfile();fcIdx++;setTimeout(renderFCGame,200);}
+
+/* MATCH GAME */
+let matchSelected=null,matchMatched=0,matchPairs=[];
+function renderMatchGame(){
+  const cards6=fcCards.slice(0,6);matchPairs=cards6;matchSelected=null;matchMatched=0;
+  const items=[...cards6.map(c=>({type:'fr',word:c.fr,id:c.id})),...cards6.map(c=>({type:'en',word:c.emoji+' '+c.en,id:c.id}))].sort(()=>Math.random()-0.5);
+  document.getElementById('fc-game-area').innerHTML=`
+    <div style="padding:14px 14px 0"><div style="font-size:13px;color:#999;text-align:center;margin-bottom:10px">Match the French word to its meaning</div></div>
+    <div class="match-grid">${items.map((item,i)=>`<button class="match-card" data-id="${item.id}" data-type="${item.type}" onclick="selectMatch(this)">${item.word}</button>`).join('')}</div>`;
+}
+function selectMatch(btn){
+  if(btn.classList.contains('matched'))return;
+  if(matchSelected===btn){btn.classList.remove('selected');matchSelected=null;return;}
+  if(!matchSelected){btn.classList.add('selected');matchSelected=btn;return;}
+  const a=matchSelected,b=btn;
+  if(a.dataset.id===b.dataset.id&&a.dataset.type!==b.dataset.type){
+    a.classList.remove('selected');a.classList.add('matched');b.classList.add('matched');matchMatched++;
+    speak(a.dataset.type==='fr'?a.textContent.trim():b.textContent.trim());
+    matchSelected=null;
+    if(matchMatched>=matchPairs.length)setTimeout(()=>{fcIdx+=6;renderFCGame();},600);
+  }else{
+    a.classList.add('wrong-sel');b.classList.add('wrong-sel');
+    setTimeout(()=>{a.classList.remove('selected','wrong-sel');b.classList.remove('selected','wrong-sel');matchSelected=null;},700);
+  }
+}
+
+/* SCRAMBLE */
+let scrambleAnswer=[],scrambleWords=[],scrambleCard=null;
+function renderScramble(){
+  scrambleCard=fcCards[fcIdx];scrambleAnswer=[];
+  scrambleWords=scrambleCard.ex.split(' ').sort(()=>Math.random()-0.5);
+  document.getElementById('fc-game-area').innerHTML=`
+    <div style="padding:14px">
+      <div style="font-size:13px;color:#999;text-align:center;margin-bottom:6px">Put the words in the right order</div>
+      <div style="font-size:12px;color:var(--gold);text-align:center;margin-bottom:14px">${scrambleCard.emoji} ${scrambleCard.fr} = ${scrambleCard.en}</div>
+    </div>
+    <div class="scramble-answer" id="scramble-answer"></div>
+    <div style="font-size:11px;color:#bbb;text-align:center;margin-bottom:8px">Tap words to place them in order</div>
+    <div class="scramble-words">${scrambleWords.map((w,i)=>`<button class="word-chip" id="sw${i}" onclick="placeWord('${w}',${i})">${w}</button>`).join('')}</div>
+    <div style="padding:0 14px;margin-top:10px"><button class="btn-secondary" onclick="checkScramble()">Check answer ✓</button></div>`;
+}
+function placeWord(word,idx){
+  const btn=document.getElementById('sw'+idx);
+  if(btn.classList.contains('used')){const p=scrambleAnswer.indexOf(idx);if(p>-1){scrambleAnswer.splice(p,1);btn.classList.remove('used');updateScrambleDisplay();}return;}
+  scrambleAnswer.push(idx);btn.classList.add('used');updateScrambleDisplay();
+}
+function updateScrambleDisplay(){document.getElementById('scramble-answer').innerHTML=scrambleAnswer.map(i=>`<div class="word-chip placed" onclick="removePlaced(${i})">${scrambleWords[i]}</div>`).join('');}
+function removePlaced(i){const p=scrambleAnswer.indexOf(i);if(p>-1){scrambleAnswer.splice(p,1);document.getElementById('sw'+i).classList.remove('used');updateScrambleDisplay();}}
+function checkScramble(){
+  const result=scrambleAnswer.map(i=>scrambleWords[i]).join(' ');
+  const correct=scrambleCard.ex;
+  if(result.toLowerCase().trim()===correct.toLowerCase().trim()){showToast('✓ Perfect!');confettiBurst();sm2Update(scrambleCard,3);fcIdx++;setTimeout(renderFCGame,1000);}
+  else{showToast('Not quite — correct: '+correct);sm2Update(scrambleCard,1);setTimeout(()=>{fcIdx++;renderFCGame();},2000);}
+  saveProfile();
+}
+function completeFCSession(){
+  document.getElementById('fc-game-area').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;min-height:50vh">
+      <div style="font-size:64px;margin-bottom:16px">🎉</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--ink);margin-bottom:8px">Well done!</div>
+      <div style="font-size:15px;color:#999;margin-bottom:28px">${fcCards.length} cards reviewed</div>
+      <button class="btn-primary" style="max-width:260px" onclick="markPlanDone('flash-srs',15);exitActivity()">Complete • +15 XP</button>
+    </div>`;
+  confettiBurst();
+}
+
+/* LISTENING */
+const listeningContent={
+  A0:{
+    title:'Au café',
+    transcript:"Bonjour ! Un café, s'il vous plaît. Avec du sucre ? Non, merci, sans sucre. Voilà, monsieur. C'est combien ? C'est deux euros cinquante. Merci beaucoup. Bonne journée !",
+    vocab:[{word:'café',emoji:'☕',hint:'Coffee'},{word:'sucre',emoji:'🍬',hint:'Sugar'},{word:'merci',emoji:'🙏',hint:'Thank you'},{word:'combien',emoji:'💰',hint:'How much'}],
+    questions:[
+      {q:'What does the person order?',opts:['A coffee','A tea','A juice','Water'],ans:0},
+      {q:'How do they want it?',opts:['Without sugar','With sugar','With milk','With lemon'],ans:0},
+      {q:'How much does it cost?',opts:['€2.50','€3.00','€1.50','€4.00'],ans:0},
+    ]
+  },
+  A1:{
+    title:'Chez le boulanger',
+    transcript:"Bonjour madame, qu'est-ce que vous désirez ? Je voudrais une baguette tradition et deux croissants, s'il vous plaît. Bien sûr. Et avec ceci ? C'est tout, merci. Ça fait trois euros quatre-vingts. Je paie par carte ? Bien sûr, pas de problème.",
+    vocab:[{word:'baguette',emoji:'🥖',hint:'French bread'},{word:'croissant',emoji:'🥐',hint:'Croissant'},{word:'désirer',emoji:'🙋',hint:'To desire/want'},{word:'carte',emoji:'💳',hint:'Card'}],
+    questions:[
+      {q:'What does she buy?',opts:['Baguette and croissants','Bread and cake','Coffee and croissant','Baguette and coffee'],ans:0},
+      {q:'How does she pay?',opts:['By card','With cash','By cheque','She does not pay'],ans:0},
+      {q:'How much does it cost?',opts:['€3.80','€4.20','€2.50','€5.00'],ans:0},
+    ]
+  }
+};
+let listenPhase='vocab',listenData=null,listenQAnswered=0;
+function initListenScreen(){
+  const cefr=UP.cefrLabel;
+  listenData=listeningContent[cefr]||listeningContent['A0'];
+  document.getElementById('listen-title').textContent=listenData.title;
+  listenPhase='vocab';listenQAnswered=0;renderListenPhase();
+}
+function renderListenPhase(){
+  const c=document.getElementById('listen-content');
+  if(listenPhase==='vocab'){
+    c.innerHTML=`
+      <div style="padding:16px 14px 8px;font-size:12px;color:#999;text-align:center">Before you listen — learn these key words</div>
+      <div class="vocab-preview">${listenData.vocab.map(v=>`<div class="vocab-chip" onclick="speakForce('${v.word}',0.55)"><div class="vc-emoji">${v.emoji}</div><div class="vc-word">${v.word}</div><div style="font-size:10px;color:#999;margin-top:2px">${v.hint}</div></div>`).join('')}</div>
+      <div style="padding:0 14px 14px"><button class="btn-primary" onclick="listenPhase='listen1';renderListenPhase()">🎧 Start listening</button></div>`;
+  }else if(listenPhase==='listen1'){renderListenPlayer(false);}
+  else if(listenPhase==='listen2'){renderListenPlayer(true);}
+  else if(listenPhase==='questions'){renderListenQuestions();}
+  else if(listenPhase==='shadow'){renderShadowing();}
+}
+let listenSpeed=0.62;
+function renderListenPlayer(showTranscript){
+  const c=document.getElementById('listen-content');
+  const bars=Array.from({length:20},(_,i)=>`<div class="wave-bar" style="height:${20+Math.random()*30}px;animation-delay:${(i*0.08).toFixed(2)}s"></div>`).join('');
+  c.innerHTML=`
+    <div class="listen-player">
+      <div class="listen-waveform">${bars}</div>
+      <div class="listen-controls">
+        <div class="speed-controls">
+          <button class="speed-btn" onclick="setLSpeed(0.45,this)">🐢 Slow</button>
+          <button class="speed-btn active" onclick="setLSpeed(0.62,this)">🔊 Normal</button>
+          <button class="speed-btn" onclick="setLSpeed(0.82,this)">⚡ Fast</button>
+        </div>
+        <button class="play-btn" id="play-btn" onclick="playListenAudio()">▶</button>
+      </div>
+    </div>
+    ${showTranscript?`
+      <div style="padding:8px 14px;font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase">Transcript — tap any word to hear it</div>
+      <div class="transcript-box">${listenData.transcript.split(' ').map(w=>`<span class="transcript-word" onclick="tapTranscriptWord('${w.replace(/'/g,"\\'")}',this)">${w} </span>`).join('')}</div>
+    `:`<div style="padding:14px;font-size:13px;color:#999;text-align:center;line-height:1.6">First listen — no transcript yet.<br>Just focus on the overall meaning.</div>`}
+    <div style="padding:0 14px 14px">
+      <button class="btn-primary" onclick="${showTranscript?"listenPhase='questions'":"listenPhase='listen2'"};renderListenPhase()">
+        ${showTranscript?'→ Answer questions':'→ Listen again with transcript'}
+      </button>
+    </div>`;
+}
+function setLSpeed(rate,btn){
+  listenSpeed=rate;
+  document.querySelectorAll('.speed-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+let listenPlaying=false;
+function playListenAudio(){
+  if(listenPlaying){window.speechSynthesis.cancel();listenPlaying=false;document.getElementById('play-btn').textContent='▶';document.querySelectorAll('.wave-bar').forEach(b=>b.classList.remove('active'));return;}
+  listenPlaying=true;
+  document.getElementById('play-btn').textContent='⏸';
+  document.querySelectorAll('.wave-bar').forEach(b=>b.classList.add('active'));
+  speakForce(listenData.transcript,listenSpeed);
+  const dur=listenData.transcript.length*90/listenSpeed;
+  setTimeout(()=>{listenPlaying=false;const pb=document.getElementById('play-btn');if(pb)pb.textContent='▶';document.querySelectorAll('.wave-bar').forEach(b=>b.classList.remove('active'));},dur);
+}
+function tapTranscriptWord(word,el){el.classList.add('tapped');speakForce(word,listenSpeed);showToast('🔊 '+word);}
+function renderListenQuestions(){
+  document.getElementById('listen-content').innerHTML=`
+    <div style="padding:14px 14px 8px;font-size:12px;color:#999;text-align:center">Check your understanding — choose the best answer</div>
+    <div class="comp-questions">${listenData.questions.map((q,qi)=>`
+      <div class="comp-q">
+        <div class="comp-q-text">${qi+1}. ${q.q}</div>
+        <div class="comp-options">${q.opts.map((o,oi)=>`<button class="comp-opt" onclick="answerListenQ(${qi},${oi},this,${q.ans})">${o}</button>`).join('')}</div>
+      </div>`).join('')}
+    </div>
+    <div style="padding:14px;display:none" id="listen-finish-btn">
+      <button class="btn-primary" onclick="listenPhase='shadow';renderListenPhase()">→ Shadowing exercise</button>
+    </div>`;
+  listenQAnswered=0;
+}
+function answerListenQ(qi,oi,btn,ans){
+  const q=btn.closest('.comp-q');if(q.dataset.answered)return;q.dataset.answered='1';
+  if(oi===ans){btn.classList.add('correct');confettiBurst();}else{btn.classList.add('wrong');q.querySelectorAll('.comp-opt')[ans].classList.add('correct');}
+  if(document.querySelectorAll('.comp-q[data-answered]').length>=listenData.questions.length)document.getElementById('listen-finish-btn').style.display='block';
+}
+function renderShadowing(){
+  const excerpt=listenData.transcript.split('.')[0]+'.';
+  document.getElementById('listen-content').innerHTML=`
+    <div class="shadow-area">
+      <div class="shadow-card">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px">Shadowing Exercise</div>
+        <div style="font-size:13px;color:#999;margin-bottom:14px;text-align:center">Listen, then repeat the phrase out loud — copy the rhythm and intonation</div>
+        <div class="shadow-phrase">"${excerpt}"</div>
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:18px">
+          <button class="fc-audio-btn" onclick="speak('${excerpt.replace(/'/g,"\\'")}')">🔊</button>
+        </div>
+        <div style="font-size:12px;color:#bbb;text-align:center;margin-top:12px">Don't worry about being perfect — just copy the sound</div>
+      </div>
+    </div>
+    <div style="padding:0 14px 14px"><button class="btn-primary" onclick="markPlanDone('listen',20);exitActivity()">✓ Complete • +20 XP</button></div>`;
+}
+
+/* SPEAKING */
+const speakScenarios=[
+  {fr:"Vous êtes dans un café. Commandez un café et demandez l'addition.",en:"You are in a café. Order a coffee and ask for the bill.",hint:'Try: "Je voudrais..." and "L\'addition, s\'il vous plaît"'},
+  {fr:'Présentez-vous en français.',en:'Introduce yourself in French.',hint:'Try: "Je m\'appelle...", "Je suis...", "J\'aime..."'},
+  {fr:'Demandez où se trouve la gare la plus proche.',en:'Ask where the nearest train station is.',hint:'Try: "Excusez-moi, où est...?", "Pouvez-vous m\'aider ?"'},
+  {fr:'Vous rencontrez quelqu\'un pour la première fois.',en:'Make small talk with someone you just met.',hint:'Try: "Enchanté(e)", "D\'où venez-vous ?", "Depuis combien de temps ?"'},
+];
+let speakScenario=null,speakRecording=false,speakTranscript='';
+function initSpeakScreen(){
+  speakScenario=speakScenarios[Math.floor(Math.random()*speakScenarios.length)];
+  document.getElementById('speak-mode-title').textContent='Free Speaking';
+  renderSpeakContent();
+}
+function renderSpeakContent(){
+  const frSafe=speakScenario.fr.replace(/'/g,"\\'");
+  document.getElementById('speak-content').innerHTML=`
+    <div class="speak-scenario">
+      <div class="scenario-label">📍 Your situation</div>
+      <div class="scenario-en">${speakScenario.en}</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.08)">
+        <div class="scenario-label" style="display:flex;align-items:center;justify-content:space-between">
+          <span>🇫🇷 French prompt</span>
+          <button onclick="speakForce('${frSafe}',0.55)" style="font-size:18px;opacity:0.6;padding:2px">🔊</button>
+        </div>
+        <div class="scenario-text">${speakScenario.fr}</div>
+      </div>
+      <div class="scenario-hint">💡 ${speakScenario.hint}</div>
+    </div>
+    <div style="padding:10px 14px 4px;font-size:12px;color:#999;text-align:center">Hold the button and speak your answer in French</div>
+    <div class="record-area">
+      <button class="record-btn" id="record-btn"
+        onmousedown="startRecord(event)" onmouseup="stopRecord(event)"
+        ontouchstart="startRecord(event)" ontouchend="stopRecord(event)">🎙</button>
+      <div class="record-label" id="record-label">Hold to speak</div>
+    </div>
+    <div id="transcript-preview" style="display:none;margin:4px 14px 10px;background:var(--cream2);border-radius:12px;padding:12px 14px;font-size:13px;color:#555;font-style:italic;border-left:3px solid var(--gold);min-height:44px;"></div>
+    <div class="speak-feedback" id="speak-feedback"></div>
+    <div style="padding:0 14px 14px;display:none" id="speak-next-btn">
+      <button class="btn-primary" onclick="markPlanDone('speak',25);exitActivity()">✓ Complete • +25 XP</button>
+    </div>`;
+}
+function startRecord(e){
+  if(e)e.preventDefault();
+  if(speakRecording)return;
+  speakRecording=true;
+  speakTranscript='';
+  window.speechSynthesis.cancel();
+  document.getElementById('record-btn').classList.add('recording');
+  document.getElementById('record-label').textContent='🔴 Listening... speak now';
+  document.getElementById('transcript-preview').style.display='none';
+  document.getElementById('speak-feedback').classList.remove('show');
+  document.getElementById('speak-next-btn').style.display='none';
+
+  if(window.SpeechRecognition||window.webkitSpeechRecognition){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    window._sr=new SR();
+    window._sr.lang='fr-FR';
+    window._sr.continuous=true;
+    window._sr.interimResults=true;
+    window._sr.onresult=ev=>{
+      let interim='',final='';
+      for(let r of ev.results){if(r.isFinal)final+=r[0].transcript+' ';else interim+=r[0].transcript;}
+      speakTranscript=(final||interim).trim();
+      const tp=document.getElementById('transcript-preview');
+      if(tp&&speakTranscript){tp.style.display='block';tp.innerHTML='&#8220;'+speakTranscript+'&#8221;';}
+    };
+    window._sr.onerror=ev=>{
+      if(ev.error==='not-allowed'){
+        document.getElementById('record-label').textContent='Microphone access denied — please allow in browser settings';
+        speakRecording=false;document.getElementById('record-btn').classList.remove('recording');
+      }
+    };
+    try{window._sr.start();}catch(err){
+      document.getElementById('record-label').textContent='Speech recognition not available on this browser';
+      speakRecording=false;document.getElementById('record-btn').classList.remove('recording');
+    }
+  }else{
+    document.getElementById('record-label').textContent='Speech recognition not supported — type your answer below';
+    speakRecording=false;document.getElementById('record-btn').classList.remove('recording');
+    document.getElementById('transcript-preview').style.display='block';
+    document.getElementById('transcript-preview').innerHTML='<input type="text" placeholder="Type your French answer here..." oninput="speakTranscript=this.value" style="width:100%;background:none;border:none;outline:none;font-style:italic;font-size:13px;">';
+    document.getElementById('speak-next-btn').style.display='block';
+  }
+}
+function stopRecord(e){
+  if(e)e.preventDefault();
+  if(!speakRecording)return;
+  speakRecording=false;
+  document.getElementById('record-btn').classList.remove('recording');
+  if(window._sr){try{window._sr.stop();}catch(x){}}
+  if(!speakTranscript||speakTranscript.trim().length<2){
+    document.getElementById('record-label').textContent='Nothing heard — hold the button and speak clearly in French';
+    return;
+  }
+  document.getElementById('record-label').textContent='Analysing your answer...';
+  evaluateSpeaking();
+}
+async function evaluateSpeaking(){
+  const fb=document.getElementById('speak-feedback');
+  fb.classList.add('show');
+  fb.innerHTML='<div class="loading-spinner"></div><div style="text-align:center;font-size:12px;color:rgba(244,237,224,0.4);margin-top:-10px">Analysing your French...</div>';
+  const result=await callClaudeJSON(
+    `You are an expert French language coach. Evaluate this learner's spoken French honestly and specifically.
+IMPORTANT: Base ALL feedback 100% on the actual transcript. Do not give generic advice.
+If they said something correctly, say exactly what was correct. If wrong, quote the exact error and give the fix.
+Return ONLY valid JSON:
+{"score":0-100,"fluency":"specific comment based on what they actually said","grammar":"quote their exact words if there is an error, then give the correction — if grammar is correct say so specifically","vocabulary":"comment on the actual words they chose","modelAnswer":"a natural model answer for this scenario","nextFocus":"one concrete thing to practise, based specifically on this response"}`,
+    `Learner level: ${UP.cefrLabel}\nScenario: ${speakScenario.fr}\nExact transcript: "${speakTranscript}"`,600
+  );
+  if(!result){
+    const frSafe=(speakScenario.fr||'').replace(/'/g,"\\'");
+    fb.innerHTML=`<div style="color:rgba(244,237,224,0.7);font-size:13px;margin-bottom:12px">Could not connect for analysis. Here is a model answer:</div>
+      <div style="display:flex;align-items:flex-start;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
+        <button onclick="speakForce('${frSafe}',0.55)" style="background:rgba(200,136,58,0.2);border:1px solid rgba(200,136,58,0.4);border-radius:20px;padding:5px 12px;color:var(--gold-lt);font-size:11px;white-space:nowrap">🔊 Hear</button>
+        <div style="font-size:13px;color:var(--gold-lt);font-style:italic">"${speakScenario.fr}"</div>
+      </div>`;
+    document.getElementById('speak-next-btn').style.display='block';
+    document.getElementById('record-label').textContent='Hold to try again';
+    return;
+  }
+  const scoreColor=result.score>=70?'var(--vert-lt)':result.score>=50?'var(--gold-lt)':'#e06060';
+  const modelSafe=(result.modelAnswer||'').replace(/'/g,"\\'");
+  fb.innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:8px;justify-content:center;margin-bottom:4px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:58px;color:${scoreColor}">${result.score}</div>
+      <div style="font-size:16px;color:rgba(244,237,224,0.35)">/ 100</div>
+    </div>
+    <div style="font-size:10px;color:rgba(244,237,224,0.45);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Based on your actual response</div>
+    <div class="sf-section"><div class="sf-section-title">Fluency</div><div class="sf-section-body">${result.fluency}</div></div>
+    <div class="sf-section"><div class="sf-section-title">Grammar</div><div class="sf-section-body">${result.grammar}</div></div>
+    <div class="sf-section"><div class="sf-section-title">Vocabulary</div><div class="sf-section-body">${result.vocabulary}</div></div>
+    <div class="sf-section"><div class="sf-section-title">Focus next on</div><div class="sf-section-body">${result.nextFocus}</div></div>
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
+      <button onclick="speakForce('${modelSafe}',0.55)" style="background:rgba(200,136,58,0.2);border:1px solid rgba(200,136,58,0.4);border-radius:20px;padding:5px 12px;color:var(--gold-lt);font-size:11px;white-space:nowrap;flex-shrink:0">🔊 Hear</button>
+      <div><div style="font-size:10px;color:rgba(244,237,224,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Model answer</div><div style="font-size:13px;color:var(--gold-lt);font-style:italic">"${result.modelAnswer}"</div></div>
+    </div>`;
+  document.getElementById('speak-next-btn').style.display='block';
+  document.getElementById('record-label').textContent='Hold to try again';
+}
+
+/* READING */
+const readingTexts={
+  A0:{
+    title:'La famille Martin',
+    text:"Je m'appelle Sophie Martin. J'ai trente ans. J'habite à Paris. J'ai un mari, Paul, et deux enfants. Mon fils s'appelle Lucas. Il a cinq ans. Ma fille s'appelle Emma. Elle a huit ans. Nous aimons le chocolat et les promenades dans le parc.",
+    questions:[
+      {q:"What is the narrator's first name?",opts:['Sophie','Emma','Marie','Julie'],ans:0},
+      {q:'How many children does she have?',opts:['2','1','3','0'],ans:0},
+    ]
+  },
+  A1:{
+    title:'Une journée à Paris',
+    text:"Marc se réveille à sept heures. Il prend son petit-déjeuner : un café et une tartine. Ensuite, il prend le métro pour aller au travail. À midi, il mange dans un restaurant avec ses collègues. Le soir, il rentre chez lui à pied. Il aime traverser les rues de Paris et regarder les vitrines des boutiques.",
+    questions:[
+      {q:'What time does Marc wake up?',opts:['7:00am','8:00am','6:30am','7:30am'],ans:0},
+      {q:'How does he get to work?',opts:['By metro','By car','On foot','By bike'],ans:0},
+    ]
+  }
+};
+const wordHints={
+  'habite':{ph:'/a.bit/',def:'lives (from habiter = to live)'},
+  'mari':{ph:'/ma.ʁi/',def:'husband'},
+  'enfants':{ph:'/ɑ̃.fɑ̃/',def:'children'},
+  'promenades':{ph:'/pʁɔm.nad/',def:'walks / strolls'},
+  'réveille':{ph:'/ʁe.vɛj/',def:'wakes up (se réveiller)'},
+  'tartine':{ph:'/taʁ.tin/',def:'slice of bread with butter or jam'},
+  'collègues':{ph:'/kɔ.lɛɡ/',def:'colleagues / coworkers'},
+  'vitrines':{ph:'/vi.tʁin/',def:'shop windows'},
+  'café':{ph:'/ka.fe/',def:'coffee or café'},
+  'manger':{ph:'/mɑ̃.ʒe/',def:'to eat'},
+};
+let readData=null,readPhase='read',readQCount=0;
+function initReadScreen(){
+  readData=readingTexts[UP.cefrLabel]||readingTexts['A0'];
+  document.getElementById('read-title').textContent=readData.title;
+  readPhase='read';readQCount=0;renderReadPhase();
+}
+function renderReadPhase(){
+  const c=document.getElementById('read-content');
+  if(readPhase==='read'){
+    const words=readData.text.split(/(\s+)/).map(w=>{
+      const clean=w.replace(/[.,!?']/g,'').toLowerCase();
+      return wordHints[clean]?`<span class="read-word" onclick="showWordPopup('${clean}')">${w}</span>`:w;
+    }).join('');
+    c.innerHTML=`
+      <div style="padding:10px 14px 4px;font-size:12px;color:#999;text-align:center">Read the French text below.<br>Tap any <u>dotted word</u> to see its meaning and hear it.</div>
+      <div class="read-text-box">${words}</div>
+      <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px">
+        <button class="btn-secondary" onclick="speakForce('${readData.text.replace(/'/g,"\\'")}',0.55)">🔊 Listen to full text</button>
+        <button class="btn-primary" onclick="readPhase='questions';renderReadPhase()">→ Answer questions</button>
+      </div>`;
+  }else if(readPhase==='questions'){
+    c.innerHTML=`
+      <div style="padding:14px 14px 8px;font-size:12px;color:#999;text-align:center">Check your understanding — answers are in English</div>
+      <div class="comp-questions">${readData.questions.map((q,qi)=>`
+        <div class="comp-q">
+          <div class="comp-q-text">${qi+1}. ${q.q}</div>
+          <div class="comp-options">${q.opts.map((o,oi)=>`<button class="comp-opt" onclick="answerReadQ(${qi},${oi},this,${q.ans})">${o}</button>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+      <div style="padding:14px;display:none" id="read-next">
+        <button class="btn-primary" onclick="markPlanDone('read',20);exitActivity()">✓ Complete • +20 XP</button>
+      </div>`;
+    readQCount=0;
+  }
+}
+function answerReadQ(qi,oi,btn,ans){
+  const q=btn.closest('.comp-q');if(q.dataset.answered)return;q.dataset.answered='1';readQCount++;
+  if(oi===ans){btn.classList.add('correct');confettiBurst();}else{btn.classList.add('wrong');q.querySelectorAll('.comp-opt')[ans].classList.add('correct');}
+  if(readQCount>=readData.questions.length)document.getElementById('read-next').style.display='block';
+}
+function showWordPopup(word){
+  const hint=wordHints[word];if(!hint)return;
+  currentPopupWord=word;
+  document.getElementById('wpWord').textContent=word;
+  document.getElementById('wpPhon').textContent=hint.ph;
+  document.getElementById('wpDef').textContent=hint.def;
+  document.getElementById('wordPopup').classList.add('show');
+  speakForce(word,0.55);
+  clearTimeout(wordPopupTimeout);
+  wordPopupTimeout=setTimeout(()=>document.getElementById('wordPopup').classList.remove('show'),6000);
+}
+function addWordToSRS(){
+  if(!currentPopupWord)return;
+  const hint=wordHints[currentPopupWord];
+  if(!UP.srsCards.find(c=>c.fr===currentPopupWord)){
+    UP.srsCards.push({id:'r'+Date.now(),fr:currentPopupWord,en:hint.def,ph:hint.ph,emoji:'📖',ex:currentPopupWord,interval:1,repetition:0,easeFactor:2.5,nextReview:new Date().toDateString(),history:[]});
+    saveProfile();showToast('✅ "'+currentPopupWord+'" added to flashcards!');
+  }else showToast('Already in your flashcards');
+  document.getElementById('wordPopup').classList.remove('show');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.word-popup')&&!e.target.classList.contains('read-word'))document.getElementById('wordPopup').classList.remove('show');});
+
+/* GRAMMAR */
+const grammarLessons=[
+  {
+    tag:'Present Tense',rule:'-ER verbs in the present tense',
+    intro:'The largest verb group in French ends in -ER. Remove the -ER and add the correct ending for each subject. These are the six forms you must know:',
+    nativeTip:'In casual speech, "Tu parles" sounds identical to "Tu parle" — the -s is silent. What changes is the written form only. Focus on the sound first.',
+    examples:[
+      {fr:'Je parl<em>e</em> français tous les jours.',plain:'Je parle français tous les jours.',en:'I speak French every day.'},
+      {fr:'Tu parl<em>es</em> très bien !',plain:'Tu parles très bien !',en:'You speak very well!'},
+      {fr:'Il parl<em>e</em> avec un bel accent.',plain:'Il parle avec un bel accent.',en:'He speaks with a nice accent.'},
+      {fr:'Nous parl<em>ons</em> ensemble le soir.',plain:'Nous parlons ensemble le soir.',en:'We speak together in the evening.'},
+      {fr:'Vous parl<em>ez</em> trop vite pour moi !',plain:'Vous parlez trop vite pour moi !',en:'You speak too fast for me!'},
+      {fr:'Ils parl<em>ent</em> de politique.',plain:'Ils parlent de politique.',en:'They are talking about politics.'},
+    ],
+    blanks:[
+      {q:'Tu ___ (parler) avec qui ?',opts:['parles','parle','parlons','parlez'],ans:0,exp:'With "tu" the ending is -es. Remember: je → -e, tu → -es, il/elle → -e'},
+      {q:'Nous ___ (manger) à midi.',opts:['mangeons','mange','mangez','mangent'],ans:0,exp:'With "nous", add -ons. For verbs ending in -GER, add an extra "e" to keep the soft G sound: man-ge-ons.'},
+      {q:'Elle ___ (habiter) à Lyon.',opts:['habite','habites','habitons','habitent'],ans:0,exp:'With "il/elle" the ending is -e — same sound as "je". Context tells you who is speaking.'},
+      {q:'Vous ___ (aimer) le café ?',opts:['aimez','aime','aimons','aiment'],ans:0,exp:'"Vous" always takes -ez. This is also the polite "you" form — very important in France!'},
+    ]
+  },
+  {
+    tag:'Negation',rule:'Ne... pas — making sentences negative',
+    intro:'To make any French sentence negative, place "ne" before the verb and "pas" after it. In spoken French, the "ne" is almost always dropped — but you need both in writing.',
+    nativeTip:'"C\'est pas grave" (no worries / it\'s fine) is something you\'ll hear constantly. Natives almost never say "Ce n\'est pas grave" in everyday conversation.',
+    examples:[
+      {fr:'Je <em>ne</em> comprends <em>pas</em>.',plain:'Je ne comprends pas.',en:'I don\'t understand.'},
+      {fr:'Elle <em>ne</em> parle <em>pas</em> anglais.',plain:'Elle ne parle pas anglais.',en:'She doesn\'t speak English.'},
+      {fr:'Il <em>n\'</em>a <em>pas</em> faim.',plain:'Il n\'a pas faim.',en:'He is not hungry.'},
+      {fr:'Nous <em>ne</em> travaillons <em>pas</em> le weekend.',plain:'Nous ne travaillons pas le weekend.',en:'We don\'t work on weekends.'},
+    ],
+    blanks:[
+      {q:'Il ___ parle ___ espagnol.',opts:['ne / pas','pas / ne','ne / point','n\' / rien'],ans:0,exp:'"Ne...pas" wraps around the verb. "Ne...rien" means "nothing", "ne...jamais" means "never" — different negations.'},
+      {q:'Je ___ suis ___ fatigué.',opts:['ne / pas','pas / ne','suis / pas','ne / jamais'],ans:0,exp:'"Ne...jamais" would mean "I am never tired" — a different meaning. We need the simple negative "ne...pas" here.'},
+      {q:"Elle ___ mange ___ de viande.",opts:["ne / pas","pas / ne","n' / rien","ne / jamais"],ans:0,exp:'After negation, "du/de la/des" becomes just "de". So: "elle mange de la viande" → "elle ne mange pas de viande".'},
+    ]
+  }
+];
+let grammarIdx=0,grammarStep=0,grammarFillCount=0;
+
+function initGrammarScreen(){
+  grammarIdx=UP.level<1?0:1;
+  grammarStep=0;grammarFillCount=0;
+  renderGrammarStep();
+}
+
+function renderGrammarStep(){
+  const L=grammarLessons[grammarIdx%grammarLessons.length];
+  const totalSteps=4;
+  document.getElementById('grammar-step-label').textContent=(grammarStep+1)+' / '+totalSteps;
+  const dots=Array.from({length:totalSteps},(_,i)=>`<div class="g-dot ${i<grammarStep?'done':i===grammarStep?'active':''}"></div>`).join('');
+  const c=document.getElementById('grammar-content');
+
+  if(grammarStep===0){
+    // Step 1: Introduction + all examples with audio
+    c.innerHTML=`
+      <div class="grammar-card">
+        <span class="grammar-tag">📚 ${L.tag}</span>
+        <div class="grammar-rule">${L.rule}</div>
+        <div style="font-size:13px;color:#888;margin-bottom:16px;line-height:1.65">${L.intro}</div>
+        <div style="font-size:11px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px">Examples — tap 🔊 to hear each one</div>
+        <div class="grammar-examples">
+          ${L.examples.map(ex=>`
+            <div class="grammar-ex">
+              <div class="grammar-ex-row">
+                <div class="grammar-ex-text">
+                  <div>${ex.fr}</div>
+                  <div class="ex-en">${ex.en}</div>
+                </div>
+                <button class="ex-speak-btn" onclick="speakForce('${ex.plain.replace(/'/g,"\\'")}',0.55)">🔊</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="g-step-dots">${dots}</div>
+      <div style="padding:0 14px 14px"><button class="btn-primary" onclick="grammarStep=1;renderGrammarStep()">→ Now practise what you learned</button></div>`;
+
+  }else if(grammarStep===1){
+    // Step 2: First half of blanks
+    const half=L.blanks.slice(0,2);
+    grammarFillCount=0;
+    c.innerHTML=`
+      <div style="padding:14px 14px 4px">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">Practice — Part 1 of 2</div>
+        <div style="font-size:13px;color:#888">Fill in the blank with the correct form.</div>
+      </div>
+      ${half.map((b,i)=>`
+        <div class="fill-blank" id="fb${i}">
+          <div class="fb-question">${i+1}. ${b.q}</div>
+          <div class="fb-options">${b.opts.map((o,oi)=>`<button class="fb-opt" onclick="ansGrammar(${i},${oi},this,${b.ans},'${b.exp.replace(/'/g,"\\'")}',2)">${o}</button>`).join('')}</div>
+          <div class="fb-explanation" id="fbe${i}" style="display:none"></div>
+        </div>`).join('')}
+      <div class="g-step-dots">${dots}</div>
+      <div style="padding:0 14px 14px;display:none" id="g-next"><button class="btn-primary" onclick="grammarStep=2;renderGrammarStep()">→ Continue</button></div>`;
+
+  }else if(grammarStep===2){
+    // Step 3: Second half of blanks
+    const half=L.blanks.slice(2);
+    if(!half.length){grammarStep=3;renderGrammarStep();return;}
+    grammarFillCount=0;
+    c.innerHTML=`
+      <div style="padding:14px 14px 4px">
+        <div style="font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">Practice — Part 2 of 2</div>
+        <div style="font-size:13px;color:#888">Keep going — you're almost there.</div>
+      </div>
+      ${half.map((b,i)=>`
+        <div class="fill-blank" id="fb${i}">
+          <div class="fb-question">${i+1}. ${b.q}</div>
+          <div class="fb-options">${b.opts.map((o,oi)=>`<button class="fb-opt" onclick="ansGrammar(${i},${oi},this,${b.ans},'${b.exp.replace(/'/g,"\\'")}',${half.length})">${o}</button>`).join('')}</div>
+          <div class="fb-explanation" id="fbe${i}" style="display:none"></div>
+        </div>`).join('')}
+      <div class="g-step-dots">${dots}</div>
+      <div style="padding:0 14px 14px;display:none" id="g-next"><button class="btn-primary" onclick="grammarStep=3;renderGrammarStep()">→ Final insight</button></div>`;
+
+  }else if(grammarStep===3){
+    // Step 4: Native tip + review 3 examples + complete
+    c.innerHTML=`
+      <div class="grammar-card">
+        <span class="grammar-tag">🎯 Native Speaker Insight</span>
+        <div class="grammar-rule" style="font-size:18px;line-height:1.4">${L.nativeTip}</div>
+        <div style="margin-top:18px">
+          <div style="font-size:11px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px">Hear the examples one more time</div>
+          <div class="grammar-examples">
+            ${L.examples.slice(0,3).map(ex=>`
+              <div class="grammar-ex">
+                <div class="grammar-ex-row">
+                  <div class="grammar-ex-text">
+                    <div>${ex.fr}</div>
+                    <div class="ex-en">${ex.en}</div>
+                  </div>
+                  <button class="ex-speak-btn" onclick="speakForce('${ex.plain.replace(/'/g,"\\'")}',0.55)">🔊</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="g-step-dots">${dots}</div>
+      <div style="padding:0 14px 14px"><button class="btn-primary" onclick="markPlanDone('grammar',20);exitActivity()">✓ Complete • +20 XP</button></div>`;
+  }
+}
+function ansGrammar(qi,oi,btn,ans,exp,total){
+  const block=document.getElementById('fb'+qi);if(block.dataset.done)return;block.dataset.done='1';
+  const expEl=document.getElementById('fbe'+qi);
+  if(oi===ans){btn.classList.add('correct');confettiBurst();if(expEl){expEl.style.display='block';expEl.innerHTML='✓ '+exp;}}
+  else{btn.classList.add('wrong');block.querySelectorAll('.fb-opt')[ans].classList.add('correct');if(expEl){expEl.style.display='block';expEl.innerHTML='✗ '+exp;}}
+  grammarFillCount++;
+  if(grammarFillCount>=total){const n=document.getElementById('g-next');if(n)n.style.display='block';}
+}
+
+/* CONVERSATION */
+async function initConvoScreen(){
+  convoHistory=[];document.getElementById('convo-messages').innerHTML='';
+  const intro="Bonjour ! Je m'appelle Claire. Je suis ravie de pratiquer le français avec toi ! Comment tu t'appelles et d'où viens-tu ? 😊";
+  addConvoMsg('claude',intro,'Hi! I\'m Claire. Happy to practice French with you! What\'s your name and where are you from?');
+  speakForce(intro,0.58);convoHistory.push({role:'assistant',content:intro});
+}
+function addConvoMsg(role,fr,en){
+  const msgs=document.getElementById('convo-messages');
+  const div=document.createElement('div');div.className='msg '+role;
+  const frSafe=(fr||'').replace(/['"]/g,' ');
+  div.innerHTML=`<div class="msg-bubble">${fr}${en?`<div style="font-size:11px;color:#aaa;font-style:italic;margin-top:6px">${en}</div>`:''}${role==='claude'?`<button style="font-size:14px;padding:2px 6px;margin-top:6px;opacity:0.55;display:inline-block" onclick="speakForce('${frSafe}',0.58)">🔊</button>`:''}</div><div class="msg-time">${new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+async function sendConvoMessage(){
+  const input=document.getElementById('convo-input');const text=input.value.trim();if(!text)return;
+  input.value='';addConvoMsg('user',text);convoHistory.push({role:'user',content:text});
+  const thinking=document.createElement('div');thinking.className='msg claude';
+  thinking.innerHTML='<div class="msg-bubble" style="color:#999">Claire is thinking...</div>';
+  document.getElementById('convo-messages').appendChild(thinking);
+  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:MODEL,max_tokens:300,
+      system:`You are Claire, a friendly native French speaker. Speak ONLY in French. Keep replies to 2-3 sentences max. Always end with a question to keep the conversation going. If the learner makes a significant error, gently note the correction in parentheses in French. Adapt vocabulary and complexity to CEFR level ${UP.cefrLabel}. Never switch to English.`,
+      messages:convoHistory})});
+  const data=await res.json();
+  const reply=data.content?.[0]?.text||"Désolée, je n'ai pas compris. Tu peux répéter ?";
+  thinking.remove();addConvoMsg('claude',reply);speakForce(reply,0.58);convoHistory.push({role:'assistant',content:reply});
+  if(convoHistory.length>=14){
+    setTimeout(()=>{
+      addConvoMsg('claude','Très bien ! Tu as fait de grands progrès aujourd\'hui. Continue comme ça ! 🎉','Great work! You made great progress today. Keep it up!');
+      setTimeout(()=>markPlanDone('convo',30),2000);
+    },1000);
+  }
+}
+
+/* PROGRESS */
+function initProgress(){
+  UP.cefrLabel=getLevelLabel(UP.level);
+  document.getElementById('prog-level').textContent=UP.cefrLabel;
+  document.getElementById('prog-level-name').textContent=getLevelName(UP.cefrLabel);
+  const skills=[
+    {name:'🎧 Listening',key:'listening',color:'var(--bleu)'},
+    {name:'🗣 Speaking',key:'speaking',color:'var(--rouge)'},
+    {name:'📖 Reading',key:'reading',color:'var(--vert)'},
+    {name:'📚 Vocabulary',key:'vocabulary',color:'var(--gold)'},
+    {name:'✏️ Grammar',key:'grammar',color:'#9b59b6'},
+  ];
+  document.getElementById('skill-bars').innerHTML=skills.map(s=>`
+    <div class="skill-bar-row">
+      <div class="sb-top"><div class="sb-name">${s.name}</div><div class="sb-pct">${UP.skillScores[s.key]||0}%</div></div>
+      <div class="sb-track"><div class="sb-fill" style="width:${UP.skillScores[s.key]||0}%;background:${s.color}"></div></div>
+    </div>`).join('');
+  const milestones=[
+    {emoji:'☕',title:'Order at a café',sub:'Basic vocab + present tense',done:UP.totalXP>50},
+    {emoji:'🗺',title:'Ask for directions',sub:'Questions + imperative',done:UP.totalXP>200},
+    {emoji:'🎬',title:'Watch a film in French',sub:'Listening B1 + extended vocab',done:UP.totalXP>600},
+    {emoji:'📚',title:'Read Le Petit Prince',sub:'Independent B1 reading',done:UP.totalXP>1500},
+    {emoji:'🗣',title:'Fluent conversation',sub:'B1+ across all skills',done:UP.totalXP>3000},
+  ];
+  const firstUndone=milestones.findIndex(m=>!m.done);
+  document.getElementById('roadmap-list').innerHTML=milestones.map((m,i)=>`
+    <div class="milestone">
+      <div class="ms-dot ${m.done?'done':i===firstUndone?'current':'future'}">${m.done?'✓':m.emoji}</div>
+      <div class="ms-info"><div class="ms-title">${m.title}</div><div class="ms-sub">${m.sub}</div></div>
+    </div>`).join('');
+  document.getElementById('sg-cells').innerHTML=Array.from({length:91},(_,i)=>`<div class="sg-cell d${UP.weekActivity[i]||0}"></div>`).join('');
+}
+
+/* SETTINGS */
+const AVATARS=['🥐','🗼','🎨','🍷','🎭','🥖','🌸','⚜️','🦅','🎪','🚴','🧀'];
+function initSettings(){
+  // Name input
+  const nameEl=document.getElementById('username-input');
+  if(nameEl)nameEl.value=UP.name||'';
+  // Avatar picker
+  const avPicker=document.getElementById('avatar-picker');
+  if(avPicker){
+    avPicker.innerHTML=AVATARS.map(a=>`<button class="av-opt ${a===(UP.avatar||'🥐')?'selected':''}" onclick="setAvatar('${a}',this)">${a}</button>`).join('');
+  }
+  updateToggles();
+  // Bookmarks
+  const bm=document.getElementById('settings-bookmarks');
+  if(!UP.bookmarkedWords||!UP.bookmarkedWords.length){
+    bm.innerHTML='<div style="padding:14px;font-size:13px;color:#bbb;text-align:center">No saved words yet — tap 🔖 on any Word of the Day to save it.</div>';
+    return;
+  }
+  bm.innerHTML=UP.bookmarkedWords.map((w,i)=>`
+    <div class="setting-row">
+      <div><div style="font-family:\'Cormorant Garamond\',serif;font-size:18px;color:var(--gold-dk)">${w.fr}</div><div class="si-sub">${w.en}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button style="font-size:18px;padding:4px" onclick="speakForce('${w.fr.replace(/'/g,"\\'")}',0.55)">🔊</button>
+        <button style="color:#ccc;font-size:16px;padding:4px" onclick="removeBookmark(${i});initSettings()">✕</button>
+      </div>
+    </div>`).join('');
+}
+function saveUsername(v){UP.name=v;saveProfile();const el=document.getElementById('hero-name');if(el)el.textContent=v||'friend';}
+function setAvatar(a,btn){
+  UP.avatar=a;saveProfile();
+  document.querySelectorAll('.av-opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const el=document.getElementById('hero-avatar');if(el)el.textContent=a;
+  showToast('Avatar updated!');
+}
+function toggleSetting(key){UP.settings[key]=!UP.settings[key];updateToggles();saveProfile();showToast(UP.settings[key]?'✓ Enabled':'Disabled');}
+function updateToggles(){
+  const map={autoAudio:'toggle-audio',ambience:'toggle-ambience'};
+  Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.className='toggle'+(UP.settings[k]?' on':'');});
+}
+
+/* UTILS */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function confettiBurst(){
+  const colors=['#c8883a','#e8b96a','#c0392b','#2a5a88','#3a7a52'];
+  for(let i=0;i<12;i++){const d=document.createElement('div');d.className='confetti-piece';d.style.cssText=`left:${30+Math.random()*40}%;top:${20+Math.random()*40}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*0.3}s;transform:rotate(${Math.random()*360}deg);`;document.body.appendChild(d);setTimeout(()=>d.remove(),1100);}
+}
+document.addEventListener('touchstart',e=>{if(!e.target.closest('input,textarea,.convo-input'))document.activeElement&&document.activeElement.blur();},{passive:true});
+let lastTap=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<300)e.preventDefault();lastTap=now;},{passive:false});
+initSRS();
+</script>
+
+</body>
+</html>
